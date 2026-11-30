@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "findmy"
-VERSION: Final = "1.0.5"
+VERSION: Final = "1.0.6"
 
 # Config entry data
 CONF_SOURCE: Final = "source"
@@ -17,6 +17,8 @@ CONF_APPLE_ID: Final = "apple_id"
 CONF_PASSWORD: Final = "password"
 CONF_ACCOUNT: Final = "account"  # serialized Find My network account (session, anisette)
 CONF_ANISETTE_URL: Final = "anisette_url"
+# Apple's status when it rejects the emulated anisette device itself ("possible environment mismatch").
+ANISETTE_MISMATCH: Final = "(-29003)"
 
 # Options
 CONF_SCAN_INTERVAL: Final = "scan_interval"

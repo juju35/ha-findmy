@@ -81,6 +81,7 @@
       "apple_refused": "Az Apple elutasította a bejelentkezést: „{reason}”. Ha az Apple-fiók és a jelszó helyes, várjon néhány percet, és próbálja újra, vagy adjon meg anisette-szervert a speciális beállításokban.",
       "sign_in_failed": "A bejelentkezés sikertelen: „{reason}”. Próbálja újra néhány perc múlva, vagy adjon meg egy anisette-kiszolgálót a Speciális beállításokban. A teljes hiba a Home Assistant naplójában található.",
       "anisette_refused": "Az Apple elutasította ennek a Home Assistantnak az anisette-regisztrációját: „{reason}”. Az Apple ezt egyes hálózatoknál és címeknél (VPN, megosztott vagy megjelölt cím) vagy túl sok próbálkozás után teszi. Várjon egy órát, és próbálja újra, vagy adjon meg egy anisette-kiszolgálót a Speciális beállításokban.",
+      "anisette_mismatch": "Az Apple elutasította az ezen Home Assistant által létrehozott anisette eszközt: „{reason}”. Ez az elutasítás (nem egyező környezet) az Apple emulált eszközre vonatkozó ellenőrzéséből ered, ezért a várakozás vagy újrapróbálás nem segít: adjon meg anisette szervert a Speciális beállításokban. Az iCloud-fiók forrást ez nem érinti.",
       "cannot_connect": "Az Apple nem érhető el. Próbáld újra néhány perc múlva.",
       "anisette_error": "A bejelentkezés nem sikerült: ellenőrizd, hogy az anisette-kiszolgáló válaszol-e, vagy hagyd üresen.",
       "code_not_sent": "Az Apple nem küldött ellenőrző kódot. Próbáld újra néhány perc múlva.",

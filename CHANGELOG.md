@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6 - 2026-11-30
+
+### Fixes
+- Find My network sign-in: when Apple rejects the locally generated anisette device with *possible environment mismatch (-29003)*, the form now says that waiting or retrying will not help and points to an anisette server under Advanced options, instead of the generic advice to wait an hour (#15).
+
 ## 1.0.5 - 2026-11-25
 
 ### Fixes

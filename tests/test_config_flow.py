@@ -167,6 +167,12 @@ async def test_network_single_method(hass: HomeAssistant, network_client: MagicM
         (NetworkError("x"), "http://ani", "anisette_error"),
         (NetworkSignInFailed("MaxRetryError: download failed"), None, "sign_in_failed"),
         (NetworkAnisetteRefused("Device not allowed (-45061)"), None, "anisette_refused"),
+        # #15: Apple rejects the emulated device itself, only an anisette server helps
+        (
+            NetworkAnisetteRefused("This action could not be completed due to possible environment mismatch. (-29003)"),
+            None,
+            "anisette_mismatch",
+        ),
     ],
 )
 async def test_network_errors(

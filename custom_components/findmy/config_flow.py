@@ -37,6 +37,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    ANISETTE_MISMATCH,
     CONF_ACCOUNT,
     CONF_ANISETTE_URL,
     CONF_APPLE_ID,
@@ -273,7 +274,9 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_auth"
             return None
         except NetworkAnisetteRefused as err:
-            errors["base"] = "anisette_refused"
+            # "Environment mismatch" (-29003): Apple rejects the emulated device itself, not the address or the pace of
+            # the attempts: only an anisette server gets past it, waiting does not (#15).
+            errors["base"] = "anisette_mismatch" if ANISETTE_MISMATCH in str(err) else "anisette_refused"
             placeholders["reason"] = str(err)
             return None
         except NetworkSignInFailed as err:
