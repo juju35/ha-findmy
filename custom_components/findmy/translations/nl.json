@@ -81,6 +81,7 @@
       "apple_refused": "Apple heeft het inloggen geweigerd: '{reason}'. Als het Apple-account en het wachtwoord kloppen, wacht dan een paar minuten en probeer het opnieuw, of stel een anisette-server in onder Geavanceerde opties.",
       "sign_in_failed": "Aanmelden mislukt: ‘{reason}’. Probeer het over een paar minuten opnieuw of geef een anisette-server op onder Geavanceerde opties. De volledige fout staat in het Home Assistant-logboek.",
       "anisette_refused": "Apple weigerde deze Home Assistant te registreren voor anisette: “{reason}”. Apple doet dit bij sommige netwerken en adressen (VPN, gedeeld of gemarkeerd adres) of na te veel pogingen. Wacht een uur en probeer het opnieuw, of stel een anisette-server in onder Geavanceerde opties.",
+      "anisette_mismatch": "Apple heeft het door deze Home Assistant gegenereerde anisette-apparaat geweigerd: “{reason}”. Deze weigering (omgeving komt niet overeen) komt van Apples controles op het geëmuleerde apparaat, dus wachten of opnieuw proberen helpt niet: stel een anisette-server in onder Geavanceerde opties. De bron iCloud-account wordt niet beïnvloed.",
       "cannot_connect": "Apple is niet bereikbaar. Probeer het over een paar minuten opnieuw.",
       "anisette_error": "Inloggen mislukt: controleer of de anisette-server antwoordt, of laat het veld leeg.",
       "code_not_sent": "Apple heeft geen verificatiecode gestuurd. Probeer het over een paar minuten opnieuw.",

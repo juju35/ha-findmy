@@ -81,6 +81,7 @@
       "apple_refused": "Apple nekade inloggningen: ”{reason}”. Om Apple-kontot och lösenordet stämmer, vänta några minuter och försök igen, eller ange en anisette-server under avancerade alternativ.",
       "sign_in_failed": "Inloggningen misslyckades: ”{reason}”. Försök igen om några minuter eller ange en anisette-server under Avancerade alternativ. Hela felet finns i Home Assistant-loggen.",
       "anisette_refused": "Apple vägrade registrera denna Home Assistant för anisette: ”{reason}”. Apple gör så för vissa nätverk och adresser (VPN, delad eller flaggad adress) eller efter för många försök. Vänta en timme och försök igen, eller ange en anisette-server under Avancerade alternativ.",
+      "anisette_mismatch": "Apple avvisade anisette-enheten som den här Home Assistant genererade: ”{reason}”. Avvisningen (miljön stämmer inte) kommer från Apples kontroll av den emulerade enheten, så det hjälper inte att vänta eller försöka igen: ange en anisette-server under Avancerade alternativ. Källan iCloud-konto påverkas inte.",
       "cannot_connect": "Apple kan inte nås. Försök igen om några minuter.",
       "anisette_error": "Inloggningen misslyckades: kontrollera att anisette-servern svarar, eller lämna fältet tomt.",
       "code_not_sent": "Apple skickade ingen verifieringskod. Försök igen om några minuter.",

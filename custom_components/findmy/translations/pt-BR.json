@@ -81,6 +81,7 @@
       "apple_refused": "A Apple recusou o login: “{reason}”. Se a conta Apple e a senha estiverem corretas, aguarde alguns minutos e tente novamente, ou informe um servidor anisette nas opções avançadas.",
       "sign_in_failed": "Falha ao entrar: “{reason}”. Tente novamente em alguns minutos ou informe um servidor anisette nas opções avançadas. O erro completo está no log do Home Assistant.",
       "anisette_refused": "A Apple se recusou a registrar este Home Assistant para anisette: “{reason}”. A Apple faz isso com algumas redes e endereços (VPN, endereço compartilhado ou sinalizado) ou após tentativas demais. Aguarde uma hora e tente novamente, ou informe um servidor anisette em Opções avançadas.",
+      "anisette_mismatch": "A Apple recusou o dispositivo anisette gerado por este Home Assistant: “{reason}”. Essa recusa (ambiente incompatível) vem das verificações da Apple sobre o dispositivo emulado, então esperar ou tentar de novo não resolve: informe um servidor anisette nas Opções avançadas. A origem conta do iCloud não é afetada.",
       "cannot_connect": "Não foi possível acessar a Apple. Tente de novo em alguns minutos.",
       "anisette_error": "A entrada falhou: verifique se o servidor anisette responde, ou deixe-o vazio.",
       "code_not_sent": "A Apple não enviou nenhum código de verificação. Tente de novo em alguns minutos.",
