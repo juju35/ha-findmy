@@ -1,5 +1,6 @@
 # ha-findmy
 
+<!-- ha-marketplace:exclude-start -->
 [![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Marketplace Validation](https://github.com/juju35/ha-findmy/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-findmy/actions/workflows/hacs.yml)
 [![Validate](https://github.com/juju35/ha-findmy/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-findmy/actions/workflows/validate.yml)
@@ -7,6 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/juju35/ha-findmy)](https://github.com/juju35/ha-findmy/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-findmy/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-findmy/main/custom_components/findmy/brand/icon.png" alt="Find My" width="120"></p>
 
@@ -47,6 +49,7 @@ Home Assistant integration for Apple's Find My: the position and battery of your
 - An Apple Account with two-factor authentication by **verification codes** (accounts that sign in with a security key only are not supported)
 - For AirTags and accessories: their keys, exported from a Mac signed in to the same Apple Account (see [Exporting the keys of your accessories](#exporting-the-keys-of-your-accessories))
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Via the Marketplace (recommended)
@@ -67,6 +70,7 @@ Or manually:
 ### Manual
 
 Copy `custom_components/findmy/` to `/config/custom_components/findmy/`, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
