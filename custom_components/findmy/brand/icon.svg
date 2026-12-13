@@ -1,23 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ddc6e"/><stop offset="1" stop-color="#169a45"/></linearGradient>
-    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/></linearGradient>
-    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8dff"/><stop offset="1" stop-color="#0a5ee0"/></linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112.64" ry="112.64" fill="url(#g)"/>
-  <!-- radar rings -->
-  <g fill="none" stroke="#ffffff">
-    <circle cx="240" cy="264" r="176" stroke-width="12" opacity="0.3"/>
-    <circle cx="240" cy="264" r="118" stroke-width="12" opacity="0.5"/>
-  </g>
-  <!-- sweep, to the lower left -->
-  <path d="M240 264 L64 264 A176 176 0 0 1 116 140 Z" fill="url(#s)"/>
-  <!-- location dot -->
-  <circle cx="240" cy="264" r="52" fill="#ffffff"/>
-  <circle cx="240" cy="264" r="36" fill="url(#d)"/>
-  <!-- accent badge: tag -->
-  <circle cx="396" cy="396" r="76" fill="#0b5d22"/>
-  <circle cx="396" cy="396" r="56" fill="#ffffff"/>
-  <circle cx="396" cy="396" r="32" fill="none" stroke="#169a45" stroke-width="10"/>
-  <circle cx="396" cy="396" r="9" fill="#169a45"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs><linearGradient id="ghafindmy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36C9E8"/><stop offset="1" stop-color="#0E92B8"/></linearGradient>
+<linearGradient id="shafindmy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect x="8" y="8" width="240" height="240" rx="56" fill="url(#ghafindmy)"/>
+<rect x="8" y="8" width="240" height="240" rx="56" fill="url(#shafindmy)"/>
+<g transform="translate(46 42) scale(5.1)" fill="#fff"><path d="M12,2C15.31,2 18,4.66 18,7.95C18,12.41 12,19 12,19C12,19 6,12.41 6,7.95C6,4.66 8.69,2 12,2M12,6A2,2 0 0,0 10,8A2,2 0 0,0 12,10A2,2 0 0,0 14,8A2,2 0 0,0 12,6M20,19C20,21.21 16.42,23 12,23C7.58,23 4,21.21 4,19C4,17.71 5.22,16.56 7.11,15.83L7.75,16.74C6.67,17.19 6,17.81 6,18.5C6,19.88 8.69,21 12,21C15.31,21 18,19.88 18,18.5C18,17.81 17.33,17.19 16.25,16.74L16.89,15.83C18.78,16.56 20,17.71 20,19Z"/></g>
+<circle cx="196" cy="196" r="46" fill="#fff"/>
+<circle cx="196" cy="196" r="39" fill="#0E92B8"/>
+<g transform="translate(175 175) scale(1.75)" fill="#fff"><path d="M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.77 12.45,22 13,22C13.55,22 14.05,21.77 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.44 21.77,11.94 21.41,11.58Z"/></g>
 </svg>
