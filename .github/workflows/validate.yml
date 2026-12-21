@@ -59,8 +59,19 @@ jobs:
         with:
           python-version: "3.14"
 
+      # Use the resolved Core release's constraints for transitive dependencies such as habluetooth.
       - name: Install dependencies
-        run: pip install -r requirements_test.txt
+        run: |
+          python -m pip install --dry-run --quiet --report "$RUNNER_TEMP/resolve.json" -r requirements_test.txt
+          HA=$(python - "$RUNNER_TEMP/resolve.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1]) as report:
+              packages = json.load(report)["install"]
+          print(next(p["metadata"]["version"] for p in packages if p["metadata"]["name"].lower() == "homeassistant"))
+          PY
+          )
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/home-assistant/core/$HA/homeassistant/package_constraints.txt" -o "$RUNNER_TEMP/ha-constraints.txt"
+          python -m pip install -r requirements_test.txt "homeassistant==$HA" -c "$RUNNER_TEMP/ha-constraints.txt"
 
       - name: Home Assistant version
         run: python -c 'from homeassistant.const import __version__; print(f"::notice::Home Assistant {__version__}")'
