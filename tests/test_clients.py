@@ -313,7 +313,7 @@ async def test_network_client_invalid_credentials() -> None:
     client = NetworkClient("test")
     try:
         with (
-            patch("custom_components.findmy.network.AsyncAppleAccount", return_value=account),
+            patch("custom_components.findmy.network.ServerAccount", return_value=account),
             pytest.raises(NetworkInvalidCredentials),
         ):
             await client.login("jane@example.com", "pw", "http://ani:6969")
@@ -337,7 +337,7 @@ async def test_network_client_unexpected_sign_in_errors(error: Exception, reason
     client = NetworkClient("test")
     try:
         with (
-            patch("custom_components.findmy.network.AsyncAppleAccount", return_value=account),
+            patch("custom_components.findmy.network.ServerAccount", return_value=account),
             pytest.raises(NetworkSignInFailed, match=reason.split(":")[0]) as caught,
         ):
             await client.login("jane@example.com", "pw", "http://ani:6969")
@@ -362,13 +362,13 @@ async def test_network_client_transport_errors(error: Exception) -> None:
     account.close = AsyncMock()
     client = NetworkClient("test")
     try:
-        with patch("custom_components.findmy.network.AsyncAppleAccount", return_value=account):
+        with patch("custom_components.findmy.network.ServerAccount", return_value=account):
             with pytest.raises(NetworkError) as raised:
                 await client.login("jane@example.com", "pw", "http://ani:6969")
             assert not isinstance(raised.value, NetworkAuthError)
             account.login = AsyncMock(return_value=LoginState.LOGGED_IN)
             account.login_state = LoginState.LOGGED_IN
-            await client.login("jane@example.com", "pw", None)
+            await client.login("jane@example.com", "pw", "http://ani:6969")
         await client.set_accessories({"sub": (KIND_ACCESSORY, accessory_from_plist(beacon_plist()).data, None, None)})
 
         async def failing(devices):

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 - 2026-12-22
+
+### Fixes
+- Find My network accounts: with an anisette server, the sign-in and the fetches now carry the whole identity of the machine the server emulates (user, device, routing, model and system) instead of a made-up one that Apple can refuse; accounts already signed in keep the identity they have (#15).
+- Find My network accounts: a request for a verification code that does not name the method is recognised when signing in through an anisette server.
+- An anisette server that answers without anisette data is reported as such in the form.
+- The *environment mismatch (-29003)* message says that the anisette server must emulate a Mac: Apple refuses the Android-based ones too.
+
 ## 1.1.0 - 2026-12-13
 
 ### Features

@@ -1,0 +1,117 @@
+"""Sign-in through an anisette server: the identity of its machine reaches Apple."""
+
+from __future__ import annotations
+
+import base64
+import json
+import plistlib
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+from findmy import AsyncAppleAccount
+
+from custom_components.findmy.anisette_server import AnisetteServerError, ServerAccount, ServerAnisetteProvider
+from custom_components.findmy.network import NetworkClient, NetworkError
+
+URL = "http://ani:6969"
+USER_ID = "0F1E2D3C"
+MAC = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29>"
+ANSWER = {
+    "X-Apple-I-MD": "otp",
+    "X-Apple-I-MD-M": "machine",
+    "X-Apple-I-MD-LU": base64.b64encode(USER_ID.encode()).decode(),
+    "X-Apple-I-MD-RINFO": "33883392",
+    "X-Apple-I-SRL-NO": "C02",
+    "X-MMe-Client-Info": f"{MAC} <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
+    "X-Mme-Device-Id": "DEVICE-1",
+}
+
+
+def _provider(answer: Any = ANSWER) -> ServerAnisetteProvider:
+    provider = ServerAnisetteProvider(URL)
+    response = MagicMock()
+    response.json = MagicMock(side_effect=lambda: json.loads(answer if isinstance(answer, str) else json.dumps(answer)))
+    provider._http = MagicMock(get=AsyncMock(return_value=response), close=AsyncMock())
+    return provider
+
+
+async def test_headers_carry_the_machine_of_the_server() -> None:
+    headers = await _provider().get_headers("made-up", "made-up")
+    assert headers["X-Apple-I-MD-LU"] == ANSWER["X-Apple-I-MD-LU"]
+    assert headers["X-Mme-Device-Id"] == "DEVICE-1"
+    assert headers["X-Apple-I-MD-RINFO"] == "33883392"
+    assert headers["X-Apple-I-SRL-NO"] == "C02"
+    assert headers["X-Mme-Client-Info"] == f"{MAC} <com.apple.AOSKit/282 (com.apple.accountsd/113)>"
+    signin = await _provider().get_headers("made-up", "made-up", with_client_info=True)
+    assert signin["X-Mme-Client-Info"] == ANSWER["X-MMe-Client-Info"]
+
+
+async def test_cpd_has_no_client_info() -> None:
+    cpd = await _provider().get_cpd("made-up", "made-up")
+    assert cpd["X-Mme-Device-Id"] == "DEVICE-1"
+    assert "X-Mme-Client-Info" not in cpd
+
+
+async def test_server_without_identity_keeps_the_library_one() -> None:
+    provider = _provider({"X-Apple-I-MD": "otp", "X-Apple-I-MD-M": "machine"})
+    headers = await provider.get_headers("user", "device")
+    assert headers["X-Mme-Device-Id"] == "DEVICE"
+    assert "X-Mme-Client-Info" not in headers
+    assert provider.user_id is None
+    assert provider.device_id is None
+    assert "Mac OS X" in provider.client
+
+
+@pytest.mark.parametrize("answer", ["<html>500</html>", {"error": "no machine"}])
+async def test_answer_without_anisette_data(answer: Any) -> None:
+    with pytest.raises(AnisetteServerError):
+        await _provider(answer).get_headers("user", "device")
+
+
+@pytest.mark.parametrize(
+    ("status", "method"),
+    [
+        ({"ec": 0, "hsc": 409}, "trustedDeviceSecondaryAuth"),
+        ({"ec": 0, "hsc": 409, "au": "secondaryAuth"}, "secondaryAuth"),
+        ({"ec": 0, "hsc": 200}, None),
+    ],
+)
+async def test_sign_in_request(status: dict[str, Any], method: str | None) -> None:
+    account = ServerAccount(_provider())
+    answer = MagicMock(ok=True)
+    answer.plist = MagicMock(return_value={"Response": {"Status": dict(status)}})
+    account._http = MagicMock(post=AsyncMock(return_value=answer), close=AsyncMock())
+    response = await account._gsa_request({"o": "complete"})
+    assert response["Status"].get("au") == method
+    sent = account._http.post.await_args.kwargs
+    assert sent["headers"]["X-MMe-Client-Info"] == ANSWER["X-MMe-Client-Info"]
+    assert plistlib.loads(sent["data"])["Request"]["cpd"]["X-Apple-I-MD-LU"] == ANSWER["X-Apple-I-MD-LU"]
+    assert account.to_json()["ids"] == {"uid": USER_ID, "devid": "DEVICE-1"}
+
+
+async def test_session_is_restored_with_the_identity_it_was_saved_with() -> None:
+    state = json.loads(json.dumps(ServerAccount(_provider()).to_json()))
+    client = NetworkClient("test")
+    try:
+        await client.restore(state)
+        assert isinstance(client._account, ServerAccount)
+        assert (await client.export_session())["anisette"] == state["anisette"]
+        # Saved by an earlier version: Apple gave the tokens to the identity of the library.
+        state["anisette"] = {"type": "aniRemote", "url": URL}
+        await client.restore(state)
+        assert type(client._account) is AsyncAppleAccount
+    finally:
+        await client.close()
+
+
+async def test_login_reports_a_server_without_data() -> None:
+    client = NetworkClient("test")
+    try:
+        with (
+            patch("custom_components.findmy.network.ServerAnisetteProvider", return_value=_provider("<html>")),
+            pytest.raises(NetworkError, match="anisette server"),
+        ):
+            await client.login("jane@example.com", "pw", URL)
+    finally:
+        await client.close()
