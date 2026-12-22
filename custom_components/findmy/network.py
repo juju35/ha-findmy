@@ -26,12 +26,12 @@ from findmy import (
     LocalAnisetteProvider,
     LocationReport,
     LoginState,
-    RemoteAnisetteProvider,
     SmsSecondFactorMethod,
     UnauthorizedError,
     UnhandledProtocolError,
 )
 
+from .anisette_server import SERVER_IDENTITY, AnisetteServerError, ServerAccount, ServerAnisetteProvider
 from .checkpoint import export_checkpoint, restore_checkpoint
 from .importer import load_accessory
 from .worker import Worker
@@ -166,10 +166,10 @@ class NetworkClient:
 
         async def _attempt() -> LoginState:
             await self._close_account()
-            anisette = (
-                RemoteAnisetteProvider(anisette_url) if anisette_url else LocalAnisetteProvider(libs_path=self._libs)
-            )
-            self._account = AsyncAppleAccount(anisette=anisette)
+            if anisette_url:
+                self._account = ServerAccount(ServerAnisetteProvider(anisette_url))
+            else:
+                self._account = AsyncAppleAccount(anisette=LocalAnisetteProvider(libs_path=self._libs))
             return await self._account.login(email, password)
 
         async def _login() -> bool:
@@ -192,7 +192,7 @@ class NetworkClient:
             except AnisetteRefusedError as err:
                 _LOGGER.warning("Apple refused to register the anisette device generated here: %s", err)
                 raise NetworkAnisetteRefused(str(err)) from err
-            except (UnauthorizedError, aiohttp.ClientError, OSError) as err:
+            except (UnauthorizedError, AnisetteServerError, aiohttp.ClientError, OSError) as err:
                 raise NetworkError(str(err)) from err
             except Exception as err:  # noqa: BLE001 - anything else ends the sign-in with its reason, never unhandled
                 # The local anisette engine (download and emulation of Apple's libraries) and the parsing of Apple's
@@ -272,7 +272,11 @@ class NetworkClient:
         async def _restore() -> None:
             await self._close_account()
             try:
-                self._account = AsyncAppleAccount.from_json(state, anisette_libs_path=self._libs)
+                anisette = state.get("anisette") or {}
+                if anisette.get(SERVER_IDENTITY):
+                    self._account = ServerAccount(ServerAnisetteProvider.from_json(anisette), state_info=state)
+                else:
+                    self._account = AsyncAppleAccount.from_json(state, anisette_libs_path=self._libs)
             except (KeyError, ValueError, AssertionError) as err:
                 raise NetworkAuthError(f"Saved session unreadable: {err}") from err
 
