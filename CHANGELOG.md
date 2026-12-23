@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- The `findmy` library is installed in the version tested with the integration.
+
 ## 1.1.1 - 2026-12-22
 
 ### Fixes
