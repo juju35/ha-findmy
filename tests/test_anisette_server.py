@@ -95,6 +95,24 @@ async def test_sign_in_request(status: dict[str, Any], method: str | None) -> No
     assert account.to_json()["ids"] == {"uid": USER_ID, "devid": "DEVICE-1"}
 
 
+async def test_sign_in_request_is_the_one_of_the_library() -> None:
+    """Only the machine id is added in the headers: fails when a new version of the library changes its request."""
+    account = ServerAccount(_provider())
+    answer = MagicMock(ok=True)
+    answer.plist = MagicMock(return_value={"Response": {"Status": {"ec": 0}}})
+    account._http = MagicMock(post=AsyncMock(return_value=answer), close=AsyncMock())
+    await account._gsa_request({"o": "init"})
+    sent = account._http.post.await_args
+    await AsyncAppleAccount._gsa_request(account, {"o": "init"})
+    library = account._http.post.await_args
+    assert sent.args == library.args
+    assert sent.kwargs["headers"] == {**library.kwargs["headers"], "X-Apple-I-MD-M": "machine"}
+    bodies = [plistlib.loads(call.kwargs["data"]) for call in (sent, library)]
+    for body in bodies:
+        body["Request"]["cpd"].pop("X-Apple-I-Client-Time")
+    assert bodies[0] == bodies[1]
+
+
 async def test_sign_in_request_refused() -> None:
     account = ServerAccount(_provider())
     account._http = MagicMock(post=AsyncMock(return_value=MagicMock(ok=False, status_code=503)), close=AsyncMock())

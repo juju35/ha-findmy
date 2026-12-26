@@ -166,6 +166,7 @@ async def test_network_single_method(hass: HomeAssistant, network_client: MagicM
         (NetworkError("x"), None, "cannot_connect"),
         (NetworkError("x"), "http://ani", "anisette_error"),
         (NetworkSignInFailed("MaxRetryError: download failed"), None, "sign_in_failed"),
+        (NetworkSignInFailed("MaxRetryError: download failed"), "http://ani", "sign_in_failed_server"),
         (NetworkAnisetteRefused("Device not allowed (-45061)"), None, "anisette_refused"),
         # #15: Apple rejects the emulated device itself, only an anisette server helps
         (
@@ -187,10 +188,40 @@ async def test_network_errors(
     assert result["errors"] == {"base": expected}
     if expected == "apple_refused":
         assert result["description_placeholders"] == {"reason": "Your Apple ID was locked."}
-    if expected == "sign_in_failed":
+    if expected.startswith("sign_in_failed"):
         assert result["description_placeholders"] == {"reason": "MaxRetryError: download failed"}
     if expected == "anisette_refused":
         assert result["description_placeholders"] == {"reason": "Device not allowed (-45061)"}
+
+
+@pytest.mark.parametrize(
+    ("error", "expected", "reason"),
+    [
+        (NetworkSignInFailed("UnhandledProtocolError: 503"), "sign_in_failed_server", "UnhandledProtocolError: 503"),
+        (NetworkInvalidCredentials("Password authentication failed: Locked."), "apple_refused", "Locked."),
+    ],
+)
+async def test_network_sign_in_fails_after_the_code(
+    hass: HomeAssistant, network_client: MagicMock, error: Exception, expected: str, reason: str
+) -> None:
+    network_client.login.return_value = True
+    network_client.second_factors.return_value = [SecondFactor(0, "trusted_device", "trusted_device")]
+    credentials = {CONF_APPLE_ID: EMAIL, CONF_PASSWORD: "pw", "advanced": {"anisette_url": "http://ani:6969"}}
+    result = await _start(hass, SOURCE_NETWORK)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], credentials)
+    network_client.submit_code.side_effect = error
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"code": "123456"})
+    assert result["step_id"] == "network"
+    assert result["errors"] == {"base": expected}
+    assert result["description_placeholders"] == {"reason": reason}
+
+    # The sign-in starts again from there.
+    network_client.submit_code.side_effect = None
+    network_client.submit_code.return_value = True
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], credentials)
+    assert result["step_id"] == "network_code"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"code": "654321"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
 async def test_duplicate_account(

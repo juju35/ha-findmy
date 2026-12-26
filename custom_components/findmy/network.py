@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import plistlib
+import re
 import traceback
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,6 +45,11 @@ Accessory = FindMyAccessory | FixedRollingKeyPairAccessory | KeyPair
 # answers (the library raises RuntimeError subclasses for those). Each is turned into a NetworkError, so that the
 # config flow shows an error and the coordinator records a failed fetch instead of an unexpected exception.
 _TRANSPORT_ERRORS = (aiohttp.ClientError, OSError, RuntimeError, ValueError)
+
+
+# What the library raises when Apple refuses the verification code itself. Any other failure comes from the sign-in that
+# follows an accepted code.
+_CODE_REFUSED = re.compile(r"SMS 2FA request failed: 4\d\d$|Unexpected state after submitting 2FA")
 
 
 class NetworkError(Exception):
@@ -251,15 +257,24 @@ class NetworkClient:
         await self._worker.run(_request, timeout=60)
 
     async def submit_code(self, code: str) -> bool:
-        """Send the verification code; True when the account is signed in."""
+        """Send the verification code; True when the account is signed in, False when Apple refuses the code.
+
+        The library signs in again right after an accepted code: a failure there is not about the code, and is raised
+        as the failure of a sign-in.
+        """
 
         async def _submit() -> bool:
             assert self._method is not None
             try:
                 state = await self._method.submit(code)
+            except InvalidCredentialsError as err:
+                raise NetworkInvalidCredentials(str(err)) from err
             except (UnhandledProtocolError, UnauthorizedError) as err:
-                _LOGGER.debug("Verification code refused: %s", err)
-                return False
+                if isinstance(err, UnauthorizedError) or _CODE_REFUSED.match(str(err)):
+                    _LOGGER.debug("Verification code refused: %s", err)
+                    return False
+                _LOGGER.warning("Find My network sign-in failed after the verification code", exc_info=True)
+                raise NetworkSignInFailed(f"{type(err).__name__}: {err}") from err
             except _TRANSPORT_ERRORS as err:
                 raise NetworkError(str(err)) from err
             return state == LoginState.LOGGED_IN
@@ -331,7 +346,8 @@ class NetworkClient:
             by_obj = {obj: accessory_id for accessory_id, obj in self._accessories.items()}
             try:
                 reports = await self._account.fetch_location(list(by_obj))
-            except (UnauthorizedError, InvalidStateError) as err:
+            except (InvalidCredentialsError, UnauthorizedError, InvalidStateError) as err:
+                # Refused credentials: the library signs in again by itself when the session has expired.
                 raise NetworkAuthError(str(err)) from err
             except _TRANSPORT_ERRORS as err:
                 raise NetworkError(f"{type(err).__name__}: {err}") from err

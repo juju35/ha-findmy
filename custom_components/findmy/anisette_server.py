@@ -99,8 +99,8 @@ class ServerAccount(AsyncAppleAccount):
     async def _gsa_request(self, parameters: dict[str, Any]) -> dict[str, Any]:
         """A request to the sign-in service, with the identifiers of the machine used by the rest of the sign-in.
 
-        Built here rather than by the library, which gives the machine id in the body only: Apple can answer HTTP 503
-        when it is missing from the headers.
+        Built here rather than by the library, which gives the machine id in the body only: HTTP 503 answers from
+        Apple have been reported to stop once it is in the headers too.
         """
         await self._anisette.get_headers(self._uid, self._devid)
         self._uid = self._anisette.user_id or self._uid

@@ -3,7 +3,10 @@
 ## 1.1.3 - 2026-12-26
 
 ### Fixes
-- Find My network accounts: with an anisette server, the sign-in requests also carry the machine id in their headers, as Apple can answer HTTP 503 without it.
+- Find My network accounts: with an anisette server, the sign-in requests also carry the machine id in their headers: HTTP 503 answers from Apple have been reported to stop with it.
+- Find My network accounts: when Apple fails or refuses the sign-in after an accepted verification code, the form says so with the reason, instead of *Wrong or expired verification code* or an unknown error.
+- Find My network accounts: when Apple refuses the saved password while fetching the positions, Home Assistant asks to sign in again instead of reporting an unexpected error.
+- A failed sign-in through an anisette server no longer advises to set one.
 
 ## 1.1.2 - 2026-12-24
 

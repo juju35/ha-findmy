@@ -10,8 +10,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiohttp
 import pytest
 import requests
-from findmy import InvalidCredentialsError, LoginState, UnauthorizedError
+from findmy import AsyncAppleAccount, InvalidCredentialsError, LoginState, UnauthorizedError, UnhandledProtocolError
 from findmy.errors import EmptyResponseError
+from findmy.reports.twofactor import AsyncTrustedDeviceSecondFactor
 from homeassistant.core import HomeAssistant
 from pyicloud.exceptions import PyiCloud2FARequiredException, PyiCloudFailedLoginException
 
@@ -378,6 +379,74 @@ async def test_network_client_transport_errors(error: Exception) -> None:
         with pytest.raises(NetworkError) as raised:
             await client.fetch(10)
         assert not isinstance(raised.value, NetworkAuthError)
+    finally:
+        await client.close()
+
+
+def _http(status_code: int, response: dict | None = None) -> MagicMock:
+    answer = MagicMock(ok=status_code == 200, status_code=status_code, text=MagicMock(return_value=""))
+    answer.plist = MagicMock(return_value={"Response": response})
+    return answer
+
+
+@pytest.mark.parametrize(
+    ("code_status", "sign_in", "error", "reason"),
+    [
+        (401, _http(200), None, None),
+        (503, _http(200), NetworkSignInFailed, "503"),
+        (200, _http(503), NetworkSignInFailed, "503"),
+        (200, _http(200, {"Status": {"ec": -20209, "em": "Locked"}}), NetworkInvalidCredentials, "Locked"),
+    ],
+)
+async def test_network_client_code(
+    code_status: int, sign_in: MagicMock, error: type[Exception] | None, reason: str | None
+) -> None:
+    """Only a code that Apple refuses is a wrong code, not a failure of the sign-in that follows it."""
+    anisette = MagicMock(client="mac", close=AsyncMock())
+    anisette.get_headers = AsyncMock(return_value={})
+    anisette.get_cpd = AsyncMock(return_value={})
+    account = AsyncAppleAccount(anisette=anisette)
+    account._username, account._password = "jane@example.com", "pw"
+    account._set_login_state(LoginState.REQUIRE_2FA, {"adsid": "a", "idms_token": "t"})
+    account._http = MagicMock(
+        request=AsyncMock(return_value=_http(code_status)), post=AsyncMock(return_value=sign_in), close=AsyncMock()
+    )
+    client = NetworkClient("test")
+    client._account = account
+    client._method = AsyncTrustedDeviceSecondFactor(account)
+    try:
+        if error is None:
+            assert await client.submit_code("123456") is False
+        else:
+            with pytest.raises(error, match=reason):
+                await client.submit_code("123456")
+    finally:
+        await client.close()
+
+
+async def test_network_client_code_not_enough() -> None:
+    """Apple can accept the request and still ask for a code: the one given was wrong."""
+    client = NetworkClient("test")
+    client._method = MagicMock(
+        submit=AsyncMock(
+            side_effect=UnhandledProtocolError("Unexpected state after submitting 2FA: LoginState.REQUIRE_2FA")
+        )
+    )
+    try:
+        assert await client.submit_code("123456") is False
+    finally:
+        await client.close()
+
+
+async def test_network_client_fetch_with_refused_password() -> None:
+    account = MagicMock(login_state=LoginState.LOGGED_IN, close=AsyncMock())
+    account.fetch_location = AsyncMock(side_effect=InvalidCredentialsError("Password authentication failed: no"))
+    client = NetworkClient("test")
+    client._account = account
+    client._accessories = {"id": MagicMock()}
+    try:
+        with pytest.raises(NetworkAuthError, match="Password authentication failed"):
+            await client.fetch(10)
     finally:
         await client.close()
 
