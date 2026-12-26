@@ -31,6 +31,12 @@ _IDENTITY = {
 # The program that signs in to iCloud on a Mac, for the requests that do not go to the sign-in service itself.
 _ICLOUD_CLIENT = "<com.apple.AOSKit/282 (com.apple.accountsd/113)>"
 _TWO_FACTOR_STATUS = 409
+# The program that signs in, named to the sign-in service: without it, Apple has been reported to refuse a right
+# password since December 25, 2026.
+_SIGN_IN_CLIENT = {
+    "X-Apple-Client-App-Name": "akd",
+    "X-Apple-I-Client-Bundle-Id": "com.apple.akd",
+}
 
 
 class AnisetteServerError(RuntimeError):
@@ -91,21 +97,16 @@ class ServerAnisetteProvider(RemoteAnisetteProvider):
         return cpd
 
 
-class ServerAccount(AsyncAppleAccount):
-    """An Apple Account signed in from the machine of an anisette server."""
-
-    _anisette: ServerAnisetteProvider
+class NamedAccount(AsyncAppleAccount):
+    """An Apple Account whose sign-in requests name the program that signs in, which the library leaves out."""
 
     async def _gsa_request(self, parameters: dict[str, Any]) -> dict[str, Any]:
-        """A request to the sign-in service, with the identifiers of the machine used by the rest of the sign-in.
+        """A request to the sign-in service."""
+        return await self._send_gsa(parameters, await self._anisette.get_cpd(self._uid, self._devid), {})
 
-        Built here rather than by the library, which gives the machine id in the body only: HTTP 503 answers from
-        Apple have been reported to stop once it is in the headers too.
-        """
-        await self._anisette.get_headers(self._uid, self._devid)
-        self._uid = self._anisette.user_id or self._uid
-        self._devid = self._anisette.device_id or self._devid
-        cpd = await self._anisette.get_cpd(self._uid, self._devid)
+    async def _send_gsa(
+        self, parameters: dict[str, Any], cpd: dict[str, Any], headers: dict[str, str]
+    ) -> dict[str, Any]:
         answer = await self._http.post(
             self._ENDPOINT_GSA,
             headers={
@@ -113,13 +114,33 @@ class ServerAccount(AsyncAppleAccount):
                 "Accept": "*/*",
                 "User-Agent": "akd/1.0 CFNetwork/978.0.7 Darwin/18.7.0",
                 "X-MMe-Client-Info": self._anisette.client,
-                "X-Apple-I-MD-M": cpd["X-Apple-I-MD-M"],
+                **_SIGN_IN_CLIENT,
+                **headers,
             },
             data=plistlib.dumps({"Header": {"Version": "1.0.1"}, "Request": {"cpd": cpd, **parameters}}),
         )
         if not answer.ok:
             raise UnhandledProtocolError(f"Error response for GSA request: {answer.status_code}")
         response: dict[str, Any] = answer.plist()["Response"]
+        return response
+
+
+class ServerAccount(NamedAccount):
+    """An Apple Account signed in from the machine of an anisette server."""
+
+    _anisette: ServerAnisetteProvider
+
+    async def _gsa_request(self, parameters: dict[str, Any]) -> dict[str, Any]:
+        """A request to the sign-in service, with the identifiers of the machine used by the rest of the sign-in.
+
+        The library gives the machine id in the body only: HTTP 503 answers from Apple have been reported to stop
+        once it is in the headers too.
+        """
+        await self._anisette.get_headers(self._uid, self._devid)
+        self._uid = self._anisette.user_id or self._uid
+        self._devid = self._anisette.device_id or self._devid
+        cpd = await self._anisette.get_cpd(self._uid, self._devid)
+        response = await self._send_gsa(parameters, cpd, {"X-Apple-I-MD-M": cpd["X-Apple-I-MD-M"]})
         status = response.get("Status")
         # Apple can ask for a verification code with this status alone, without naming the method.
         if isinstance(status, dict) and status.get("hsc") == _TWO_FACTOR_STATUS and not status.get("au"):

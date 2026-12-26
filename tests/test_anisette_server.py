@@ -11,7 +11,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from findmy import AsyncAppleAccount, UnhandledProtocolError
 
-from custom_components.findmy.anisette_server import AnisetteServerError, ServerAccount, ServerAnisetteProvider
+from custom_components.findmy.anisette_server import (
+    AnisetteServerError,
+    NamedAccount,
+    ServerAccount,
+    ServerAnisetteProvider,
+)
 from custom_components.findmy.network import NetworkClient, NetworkError
 
 URL = "http://ani:6969"
@@ -95,9 +100,15 @@ async def test_sign_in_request(status: dict[str, Any], method: str | None) -> No
     assert account.to_json()["ids"] == {"uid": USER_ID, "devid": "DEVICE-1"}
 
 
-async def test_sign_in_request_is_the_one_of_the_library() -> None:
-    """Only the machine id is added in the headers: fails when a new version of the library changes its request."""
-    account = ServerAccount(_provider())
+CLIENT_NAME = {"X-Apple-Client-App-Name": "akd", "X-Apple-I-Client-Bundle-Id": "com.apple.akd"}
+
+
+@pytest.mark.parametrize(
+    ("kind", "added"), [(NamedAccount, CLIENT_NAME), (ServerAccount, {**CLIENT_NAME, "X-Apple-I-MD-M": "machine"})]
+)
+async def test_sign_in_request_is_the_one_of_the_library(kind: type[NamedAccount], added: dict[str, str]) -> None:
+    """Only these headers are added (#27): fails when a new version of the library changes its request."""
+    account = kind(_provider())
     answer = MagicMock(ok=True)
     answer.plist = MagicMock(return_value={"Response": {"Status": {"ec": 0}}})
     account._http = MagicMock(post=AsyncMock(return_value=answer), close=AsyncMock())
@@ -106,7 +117,7 @@ async def test_sign_in_request_is_the_one_of_the_library() -> None:
     await AsyncAppleAccount._gsa_request(account, {"o": "init"})
     library = account._http.post.await_args
     assert sent.args == library.args
-    assert sent.kwargs["headers"] == {**library.kwargs["headers"], "X-Apple-I-MD-M": "machine"}
+    assert sent.kwargs["headers"] == {**library.kwargs["headers"], **added}
     bodies = [plistlib.loads(call.kwargs["data"]) for call in (sent, library)]
     for body in bodies:
         body["Request"]["cpd"].pop("X-Apple-I-Client-Time")
@@ -130,7 +141,7 @@ async def test_session_is_restored_with_the_identity_it_was_saved_with() -> None
         # Saved by an earlier version: Apple gave the tokens to the identity of the library.
         state["anisette"] = {"type": "aniRemote", "url": URL}
         await client.restore(state)
-        assert type(client._account) is AsyncAppleAccount
+        assert type(client._account) is NamedAccount
     finally:
         await client.close()
 
