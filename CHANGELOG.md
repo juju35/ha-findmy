@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 - 2026-12-26
+
+### Fixes
+- Find My network accounts: with an anisette server, the sign-in requests also carry the machine id in their headers, as Apple can answer HTTP 503 without it.
+
 ## 1.1.2 - 2026-12-24
 
 ### Fixes

@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import base64
 import binascii
+import plistlib
 from typing import Any
 
-from findmy import AsyncAppleAccount, RemoteAnisetteProvider
+from findmy import AsyncAppleAccount, RemoteAnisetteProvider, UnhandledProtocolError
 
 # In the saved session: signed in under the identity of the server. Sessions saved before keep the one they had, as
 # Apple gave them their tokens for it.
@@ -96,11 +97,29 @@ class ServerAccount(AsyncAppleAccount):
     _anisette: ServerAnisetteProvider
 
     async def _gsa_request(self, parameters: dict[str, Any]) -> dict[str, Any]:
-        """A request to the sign-in service, with the identifiers of the machine used by the rest of the sign-in."""
+        """A request to the sign-in service, with the identifiers of the machine used by the rest of the sign-in.
+
+        Built here rather than by the library, which gives the machine id in the body only: Apple can answer HTTP 503
+        when it is missing from the headers.
+        """
         await self._anisette.get_headers(self._uid, self._devid)
         self._uid = self._anisette.user_id or self._uid
         self._devid = self._anisette.device_id or self._devid
-        response: dict[str, Any] = await super()._gsa_request(parameters)
+        cpd = await self._anisette.get_cpd(self._uid, self._devid)
+        answer = await self._http.post(
+            self._ENDPOINT_GSA,
+            headers={
+                "Content-Type": "text/x-xml-plist",
+                "Accept": "*/*",
+                "User-Agent": "akd/1.0 CFNetwork/978.0.7 Darwin/18.7.0",
+                "X-MMe-Client-Info": self._anisette.client,
+                "X-Apple-I-MD-M": cpd["X-Apple-I-MD-M"],
+            },
+            data=plistlib.dumps({"Header": {"Version": "1.0.1"}, "Request": {"cpd": cpd, **parameters}}),
+        )
+        if not answer.ok:
+            raise UnhandledProtocolError(f"Error response for GSA request: {answer.status_code}")
+        response: dict[str, Any] = answer.plist()["Response"]
         status = response.get("Status")
         # Apple can ask for a verification code with this status alone, without naming the method.
         if isinstance(status, dict) and status.get("hsc") == _TWO_FACTOR_STATUS and not status.get("au"):
