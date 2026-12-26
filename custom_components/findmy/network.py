@@ -32,7 +32,7 @@ from findmy import (
     UnhandledProtocolError,
 )
 
-from .anisette_server import SERVER_IDENTITY, AnisetteServerError, ServerAccount, ServerAnisetteProvider
+from .anisette_server import SERVER_IDENTITY, AnisetteServerError, NamedAccount, ServerAccount, ServerAnisetteProvider
 from .checkpoint import export_checkpoint, restore_checkpoint
 from .importer import load_accessory
 from .worker import Worker
@@ -175,7 +175,7 @@ class NetworkClient:
             if anisette_url:
                 self._account = ServerAccount(ServerAnisetteProvider(anisette_url))
             else:
-                self._account = AsyncAppleAccount(anisette=LocalAnisetteProvider(libs_path=self._libs))
+                self._account = NamedAccount(anisette=LocalAnisetteProvider(libs_path=self._libs))
             return await self._account.login(email, password)
 
         async def _login() -> bool:
@@ -291,7 +291,7 @@ class NetworkClient:
                 if anisette.get(SERVER_IDENTITY):
                     self._account = ServerAccount(ServerAnisetteProvider.from_json(anisette), state_info=state)
                 else:
-                    self._account = AsyncAppleAccount.from_json(state, anisette_libs_path=self._libs)
+                    self._account = NamedAccount.from_json(state, anisette_libs_path=self._libs)
             except (KeyError, ValueError, AssertionError) as err:
                 raise NetworkAuthError(f"Saved session unreadable: {err}") from err
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 - 2026-12-26
+
+### Fixes
+- Find My network accounts: the sign-in requests name the program that signs in, with the built-in anisette as with a server. Since December 25, Apple has been reported to refuse a right password without it, with *Your account information was entered incorrectly* (#27).
+
 ## 1.1.3 - 2026-12-26
 
 ### Fixes
