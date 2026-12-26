@@ -248,12 +248,33 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             result = await self._network_login(errors, placeholders)
             if result is not None:
                 return result
+        return self._network_form(errors, placeholders)
+
+    def _network_form(self, errors: dict[str, str], placeholders: dict[str, str]) -> ConfigFlowResult:
         return self.async_show_form(
             step_id="network",
             data_schema=_network_schema(self._apple_id, self._anisette_url),
             errors=errors,
             description_placeholders=placeholders or None,
         )
+
+    def _sign_in_error(
+        self, err: NetworkInvalidCredentials | NetworkSignInFailed, errors: dict[str, str], placeholders: dict[str, str]
+    ) -> None:
+        """The error of a sign-in that Apple refused or that failed, with its reason."""
+        if isinstance(err, NetworkSignInFailed):
+            errors["base"] = "sign_in_failed_server" if self._anisette_url else "sign_in_failed"
+            placeholders["reason"] = str(err)
+            return
+        # Apple answers every refusal of the sign-in the same way (a wrong password, but also a device it does
+        # not trust, too many attempts, a locked account): show its own message instead of "wrong password".
+        reason = _apple_reason(err)
+        _LOGGER.warning("Apple refused the Find My network sign-in: %s", err)
+        if reason:
+            errors["base"] = "apple_refused"
+            placeholders["reason"] = reason
+        else:
+            errors["base"] = "invalid_auth"
 
     async def _network_login(self, errors: dict[str, str], placeholders: dict[str, str]) -> ConfigFlowResult | None:
         if self._network is None:
@@ -262,25 +283,13 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         try:
             needs_code = await self._network.login(self._apple_id, self._password, self._anisette_url)
-        except NetworkInvalidCredentials as err:
-            # Apple answers every refusal of the sign-in the same way (a wrong password, but also a device it does
-            # not trust, too many attempts, a locked account): show its own message instead of "wrong password".
-            reason = _apple_reason(err)
-            _LOGGER.warning("Apple refused the Find My network sign-in: %s", err)
-            if reason:
-                errors["base"] = "apple_refused"
-                placeholders["reason"] = reason
-            else:
-                errors["base"] = "invalid_auth"
+        except (NetworkInvalidCredentials, NetworkSignInFailed) as err:
+            self._sign_in_error(err, errors, placeholders)
             return None
         except NetworkAnisetteRefused as err:
             # "Environment mismatch" (-29003): Apple rejects the emulated device itself, not the address or the pace of
             # the attempts: only an anisette server gets past it, waiting does not (#15).
             errors["base"] = "anisette_mismatch" if ANISETTE_MISMATCH in str(err) else "anisette_refused"
-            placeholders["reason"] = str(err)
-            return None
-        except NetworkSignInFailed as err:
-            errors["base"] = "sign_in_failed"
             placeholders["reason"] = str(err)
             return None
         except (NetworkError, TimeoutError) as err:
@@ -337,6 +346,11 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
                 if await self._network.submit_code(user_input["code"].strip()):
                     return await self._network_done()
                 errors["base"] = "invalid_code"
+            except (NetworkInvalidCredentials, NetworkSignInFailed) as err:
+                # The code was accepted and cannot be used again: back to the start of the sign-in.
+                placeholders: dict[str, str] = {}
+                self._sign_in_error(err, errors, placeholders)
+                return self._network_form(errors, placeholders)
             except (NetworkError, TimeoutError) as err:
                 _LOGGER.warning("Verification failed: %s", err)
                 errors["base"] = "cannot_connect"

@@ -9,7 +9,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from findmy import AsyncAppleAccount
+from findmy import AsyncAppleAccount, UnhandledProtocolError
 
 from custom_components.findmy.anisette_server import AnisetteServerError, ServerAccount, ServerAnisetteProvider
 from custom_components.findmy.network import NetworkClient, NetworkError
@@ -86,8 +86,38 @@ async def test_sign_in_request(status: dict[str, Any], method: str | None) -> No
     assert response["Status"].get("au") == method
     sent = account._http.post.await_args.kwargs
     assert sent["headers"]["X-MMe-Client-Info"] == ANSWER["X-MMe-Client-Info"]
-    assert plistlib.loads(sent["data"])["Request"]["cpd"]["X-Apple-I-MD-LU"] == ANSWER["X-Apple-I-MD-LU"]
+    assert sent["headers"]["X-Apple-I-MD-M"] == ANSWER["X-Apple-I-MD-M"]
+    body = plistlib.loads(sent["data"])
+    assert body["Header"] == {"Version": "1.0.1"}
+    assert body["Request"]["o"] == "complete"
+    assert body["Request"]["cpd"]["X-Apple-I-MD-M"] == ANSWER["X-Apple-I-MD-M"]
+    assert body["Request"]["cpd"]["X-Apple-I-MD-LU"] == ANSWER["X-Apple-I-MD-LU"]
     assert account.to_json()["ids"] == {"uid": USER_ID, "devid": "DEVICE-1"}
+
+
+async def test_sign_in_request_is_the_one_of_the_library() -> None:
+    """Only the machine id is added in the headers: fails when a new version of the library changes its request."""
+    account = ServerAccount(_provider())
+    answer = MagicMock(ok=True)
+    answer.plist = MagicMock(return_value={"Response": {"Status": {"ec": 0}}})
+    account._http = MagicMock(post=AsyncMock(return_value=answer), close=AsyncMock())
+    await account._gsa_request({"o": "init"})
+    sent = account._http.post.await_args
+    await AsyncAppleAccount._gsa_request(account, {"o": "init"})
+    library = account._http.post.await_args
+    assert sent.args == library.args
+    assert sent.kwargs["headers"] == {**library.kwargs["headers"], "X-Apple-I-MD-M": "machine"}
+    bodies = [plistlib.loads(call.kwargs["data"]) for call in (sent, library)]
+    for body in bodies:
+        body["Request"]["cpd"].pop("X-Apple-I-Client-Time")
+    assert bodies[0] == bodies[1]
+
+
+async def test_sign_in_request_refused() -> None:
+    account = ServerAccount(_provider())
+    account._http = MagicMock(post=AsyncMock(return_value=MagicMock(ok=False, status_code=503)), close=AsyncMock())
+    with pytest.raises(UnhandledProtocolError, match="503"):
+        await account._gsa_request({"o": "init"})
 
 
 async def test_session_is_restored_with_the_identity_it_was_saved_with() -> None:
