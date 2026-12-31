@@ -29,6 +29,7 @@ pytest
 workflow (`gh workflow run release.yml`), when the maintainer asks for it. It publishes the version of `main` if it
 has no tag yet. The notes
 gather the CHANGELOG sections of every version since the previous tag.
+`release-notes.sh` opens them with a call for support (Buy Me a Coffee, a star): never write these in the CHANGELOG.
 **Never create a tag by hand.**
 
 The `Version consistency` check (validate.yml) requires the **same version in every place**,
@@ -55,6 +56,7 @@ carries the new version, updated together in one commit:
   `images/wip.svg` banner sits right under the logo, in its own centered block
   (`<p align="center"><img src=".../images/wip.svg" alt="Work in progress…" width="720"></p>`). The showcase
   site mirrors it with `wip: true` on the project; remove both together once the project is stable.
+- Keep the call for support under the logo (the Buy Me a Coffee button and a star, short): the Marketplace hides the badge row.
 - **Brand logos**: right after the work-in-progress banner, a centered `<p align="center">` row of the
   vendor logos this integration targets (`images/*.svg`).
 - Keep image `width`/`height` bounded so it doesn't render oversized (Marketplace).
