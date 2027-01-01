@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verifikacioni kod",
-        "description": "Unesite verifikacioni kod koji je Apple poslao na vaše pouzdane Apple uređaje ili SMS porukom. Home Assistant tada postaje pouzdana sesija i kod se više ne traži.",
+        "description": "Unesite verifikacioni kod koji je Apple poslao na vaše pouzdane Apple uređaje ili SMS porukom. Home Assistant tada postaje pouzdana sesija i kod se više ne traži. Nema koda ili je odbijen? Pošaljite obrazac sa praznim poljem da biste dobili drugi.",
         "data": {
           "code": "Verifikacioni kod"
+        }
+      },
+      "icloud_resend": {
+        "title": "Dobijte drugi kod",
+        "menu_options": {
+          "icloud_new_code": "Pošalji novi kod",
+          "icloud_sms_code": "Pošalji ga SMS porukom",
+          "icloud_code": "Unesi kod"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Mreža Find My",
         "data": {
-          "scan_interval": "Interval osvežavanja"
+          "scan_interval": "Interval osvežavanja",
+          "max_accuracy": "Zanemari položaje manje precizne od"
         },
         "data_description": {
-          "scan_interval": "Koliko često se preuzimaju lokacije (od 15 do 120 minuta). Dodaci šalju svoj položaj otprilike na svakih 15 minuta: češći upiti ne donose ništa i rizikuju da Apple ograniči nalog."
+          "scan_interval": "Koliko često se preuzimaju lokacije (od 15 do 120 minuta). Dodaci šalju svoj položaj otprilike na svakih 15 minuta: češći upiti ne donose ništa i rizikuju da Apple ograniči nalog.",
+          "max_accuracy": "Položaj čija moguća greška prelazi ovu vrednost zanemaruje se, a poslednji precizan se zadržava, tako da uređaj ne izgleda kao da se greškom pomera ili stiže kući. 0 prihvata svaki položaj; 500 m je dobar početak."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Interval osvežavanja",
           "with_family": "Uključi uređaje porodice",
-          "locate": "Traži od uređaja da se lociraju"
+          "locate": "Traži od uređaja da se lociraju",
+          "max_accuracy": "Zanemari položaje manje precizne od"
         },
         "data_description": {
           "scan_interval": "Koliko često se upituje iCloud (od 2 do 60 minuta)",
-          "locate": "Svako osvežavanje traži od uređaja nov položaj, kao aplikacija Find My. Isključeno: čita se poslednji položaj koji su uređaji sami poslali, što štedi njihovu bateriju."
+          "locate": "Svako osvežavanje traži od uređaja nov položaj, kao aplikacija Find My. Isključeno: čita se poslednji položaj koji su uređaji sami poslali, što štedi njihovu bateriju.",
+          "max_accuracy": "Položaj čija moguća greška prelazi ovu vrednost zanemaruje se, a poslednji precizan se zadržava, tako da uređaj ne izgleda kao da se greškom pomera ili stiže kući. 0 prihvata svaki položaj; 500 m je dobar početak."
         }
       }
     }

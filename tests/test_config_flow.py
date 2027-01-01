@@ -99,6 +99,52 @@ async def test_icloud_with_code(hass: HomeAssistant, icloud_client: MagicMock) -
     assert result["result"].unique_id == f"icloud_{EMAIL}"
 
 
+async def test_icloud_code_sent_again(hass: HomeAssistant, icloud_client: MagicMock) -> None:
+    async def _resend(result: dict, choice: str) -> dict:
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+        assert (result["type"], result["step_id"]) == (FlowResultType.MENU, "icloud_resend")
+        icloud_client.connect.reset_mock()
+        icloud_client.request_code.reset_mock()
+        return await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": choice})
+
+    icloud_client.connect.return_value = True
+    result = await _start(hass, SOURCE_ICLOUD)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_APPLE_ID: EMAIL, CONF_PASSWORD: "pw"}
+    )
+    # Back to the code, nothing sent.
+    result = await _resend(result, "icloud_code")
+    assert (result["step_id"], result["errors"]) == ("icloud_code", {})
+    icloud_client.request_code.assert_not_awaited()
+    # A new code is a new sign-in.
+    result = await _resend(result, "icloud_new_code")
+    assert (result["step_id"], result["errors"]) == ("icloud_code", {})
+    icloud_client.connect.assert_awaited_once()
+    icloud_client.request_code.assert_awaited_once_with(False)
+    # A text message is for the sign-in in progress...
+    result = await _resend(result, "icloud_sms_code")
+    assert (result["step_id"], result["errors"]) == ("icloud_code", {})
+    icloud_client.connect.assert_not_awaited()
+    # ... unless Apple has dropped it.
+    icloud_client.request_code.side_effect = [ICloudError("412"), "sms"]
+    result = await _resend(result, "icloud_sms_code")
+    assert (result["step_id"], result["errors"]) == ("icloud_code", {})
+    icloud_client.connect.assert_awaited_once()
+    assert icloud_client.request_code.await_args.args == (True,)
+
+    icloud_client.request_code.side_effect = ICloudError("too many codes")
+    result = await _resend(result, "icloud_sms_code")
+    assert (result["step_id"], result["errors"]) == ("icloud_code", {"base": "code_not_sent"})
+    icloud_client.connect.side_effect = ICloudBlocked("x")
+    result = await _resend(result, "icloud_new_code")
+    assert (result["step_id"], result["errors"]) == ("icloud_code", {"base": "sign_in_blocked"})
+    # The new sign-in may need no code at all.
+    icloud_client.connect.side_effect = None
+    icloud_client.connect.return_value = False
+    result = await _resend(result, "icloud_new_code")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
@@ -284,15 +330,21 @@ async def test_options(hass: HomeAssistant, icloud_entry: MockConfigEntry, netwo
     result = await hass.config_entries.options.async_init(icloud_entry.entry_id)
     assert result["step_id"] == "icloud"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_SCAN_INTERVAL: 10, "with_family": False, "locate": False}
+        result["flow_id"], {CONF_SCAN_INTERVAL: 10, "with_family": False, "locate": False, "max_accuracy": 500}
     )
-    assert icloud_entry.options == {CONF_SCAN_INTERVAL: 10, "with_family": False, "locate": False}
+    assert icloud_entry.options == {
+        CONF_SCAN_INTERVAL: 10,
+        "with_family": False,
+        "locate": False,
+        "max_accuracy": 500,
+    }
 
     network_entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(network_entry.entry_id)
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SCAN_INTERVAL: 30})
     assert network_entry.options[CONF_SCAN_INTERVAL] == 30
+    assert network_entry.options["max_accuracy"] == 0
 
 
 async def _subentry(hass: HomeAssistant, entry: MockConfigEntry, menu: str) -> dict:

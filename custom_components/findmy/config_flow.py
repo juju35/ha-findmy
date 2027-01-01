@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,7 @@ from .const import (
     CONF_DATA,
     CONF_KIND,
     CONF_LOCATE,
+    CONF_MAX_ACCURACY,
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
     CONF_SOURCE,
@@ -52,6 +54,7 @@ from .const import (
     ICLOUD_DEFAULT_INTERVAL,
     ICLOUD_MAX_INTERVAL,
     ICLOUD_MIN_INTERVAL,
+    MAX_ACCURACY_LIMIT,
     NETWORK_DEFAULT_INTERVAL,
     NETWORK_MAX_INTERVAL,
     NETWORK_MIN_INTERVAL,
@@ -180,7 +183,7 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def _icloud_connect(self, errors: dict[str, str]) -> ConfigFlowResult | None:
+    async def _icloud_connect(self, errors: dict[str, str], by_sms: bool = False) -> ConfigFlowResult | None:
         """Sign in; the next step, or None with `errors` set."""
         if self._icloud is not None:
             await self._icloud.close()
@@ -202,7 +205,7 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             return None
         if needs_code:
             try:
-                delivery = await self._icloud.request_code()
+                delivery = await self._icloud.request_code(by_sms)
             except ICloudError as err:
                 _LOGGER.warning("iCloud did not send a verification code: %s", err)
                 errors["base"] = "code_not_sent"
@@ -216,8 +219,11 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_icloud_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None and self._icloud is not None:
+            code = user_input.get("code", "").strip()
+            if not code:
+                return await self.async_step_icloud_resend()
             try:
-                valid = await self._icloud.validate_code(user_input["code"].strip())
+                valid = await self._icloud.validate_code(code)
             except ICloudAuthError:
                 valid = False
             except ICloudError as err:
@@ -228,11 +234,33 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self._icloud_done()
             if valid is False:
                 errors["base"] = "invalid_code"
+        return self._icloud_code_form(errors)
+
+    def _icloud_code_form(self, errors: dict[str, str]) -> ConfigFlowResult:
         return self.async_show_form(
-            step_id="icloud_code",
-            data_schema=vol.Schema({vol.Required("code"): CODE_SELECTOR}),
-            errors=errors,
+            step_id="icloud_code", data_schema=vol.Schema({vol.Optional("code"): CODE_SELECTOR}), errors=errors
         )
+
+    async def async_step_icloud_resend(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return self.async_show_menu(
+            step_id="icloud_resend", menu_options=["icloud_new_code", "icloud_sms_code", "icloud_code"]
+        )
+
+    async def async_step_icloud_new_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """A new code: Apple sends one for a new sign-in only."""
+        errors: dict[str, str] = {}
+        return await self._icloud_connect(errors) or self._icloud_code_form(errors)
+
+    async def async_step_icloud_sms_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The code by text message, for the sign-in in progress or, when Apple has dropped it, for a new one."""
+        assert self._icloud is not None
+        try:
+            await self._icloud.request_code(by_sms=True)
+        except ICloudError as err:
+            _LOGGER.debug("No text message for this sign-in, signing in again: %s", err)
+            errors: dict[str, str] = {}
+            return await self._icloud_connect(errors, by_sms=True) or self._icloud_code_form(errors)
+        return await self.async_step_icloud_code()
 
     async def _icloud_done(self) -> ConfigFlowResult:
         data = {CONF_SOURCE: SOURCE_ICLOUD, CONF_APPLE_ID: self._apple_id, CONF_PASSWORD: self._password}
@@ -440,8 +468,18 @@ def _factor_value(factor: SecondFactor) -> str:
     return "trusted_device" if factor.kind == "trusted_device" else f"sms_{factor.index}"
 
 
+def _max_accuracy_field(options: Mapping[str, Any]) -> dict[vol.Marker, Any]:
+    return {
+        vol.Required(CONF_MAX_ACCURACY, default=options.get(CONF_MAX_ACCURACY, 0)): NumberSelector(
+            NumberSelectorConfig(
+                min=0, max=MAX_ACCURACY_LIMIT, step=1, unit_of_measurement="m", mode=NumberSelectorMode.BOX
+            )
+        )
+    }
+
+
 class FindMyOptionsFlow(OptionsFlow):
-    """Refresh interval; family devices and locate requests for iCloud."""
+    """Refresh interval and accuracy; family devices and locate requests for iCloud."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -460,7 +498,8 @@ class FindMyOptionsFlow(OptionsFlow):
                             unit_of_measurement="min",
                             mode=NumberSelectorMode.BOX,
                         )
-                    )
+                    ),
+                    **_max_accuracy_field(options),
                 }
             )
             return self.async_show_form(step_id="init", data_schema=schema)
@@ -479,6 +518,7 @@ class FindMyOptionsFlow(OptionsFlow):
                 ),
                 vol.Required(CONF_WITH_FAMILY, default=options.get(CONF_WITH_FAMILY, True)): BooleanSelector(),
                 vol.Required(CONF_LOCATE, default=options.get(CONF_LOCATE, True)): BooleanSelector(),
+                **_max_accuracy_field(options),
             }
         )
         return self.async_show_form(step_id="icloud", data_schema=schema)

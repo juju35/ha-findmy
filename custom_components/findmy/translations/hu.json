@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Ellenőrző kód",
-        "description": "Írd be az ellenőrző kódot, amelyet az Apple a megbízható Apple-eszközeidre vagy SMS-ben küldött. A Home Assistant ezután megbízható munkamenet lesz, és nem kéri újra a kódot.",
+        "description": "Írd be az ellenőrző kódot, amelyet az Apple a megbízható Apple-eszközeidre vagy SMS-ben küldött. A Home Assistant ezután megbízható munkamenet lesz, és nem kéri újra a kódot. Nem jött kód, vagy elutasították? Küldd el az űrlapot üres mezővel, hogy másikat kapj.",
         "data": {
           "code": "Ellenőrző kód"
+        }
+      },
+      "icloud_resend": {
+        "title": "Másik kód kérése",
+        "menu_options": {
+          "icloud_new_code": "Új kód küldése",
+          "icloud_sms_code": "Küldés SMS-ben",
+          "icloud_code": "Kód megadása"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Find My hálózat",
         "data": {
-          "scan_interval": "Frissítési időköz"
+          "scan_interval": "Frissítési időköz",
+          "max_accuracy": "Az ennél pontatlanabb helyzetek figyelmen kívül hagyása"
         },
         "data_description": {
-          "scan_interval": "Milyen gyakran kérjük le a helyzeteket (15–120 perc). A tartozékok nagyjából 15 percenként küldik a helyzetüket: a gyakoribb lekérés nem hoz semmit, és az Apple korlátozhatja a fiókot."
+          "scan_interval": "Milyen gyakran kérjük le a helyzeteket (15–120 perc). A tartozékok nagyjából 15 percenként küldik a helyzetüket: a gyakoribb lekérés nem hoz semmit, és az Apple korlátozhatja a fiókot.",
+          "max_accuracy": "Az a helyzet, amelynek lehetséges hibája meghaladja ezt az értéket, figyelmen kívül marad, és az utolsó pontos marad érvényben, így az eszköz nem tűnik tévesen elmozdulónak vagy hazaérkezőnek. A 0 minden helyzetet elfogad; 500 m jó kiindulás."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Frissítési időköz",
           "with_family": "Családi eszközök hozzáadása",
-          "locate": "Helymeghatározás kérése az eszközöktől"
+          "locate": "Helymeghatározás kérése az eszközöktől",
+          "max_accuracy": "Az ennél pontatlanabb helyzetek figyelmen kívül hagyása"
         },
         "data_description": {
           "scan_interval": "Milyen gyakran kérdezzük az iCloudot (2–60 perc)",
-          "locate": "Minden frissítés friss helyzetet kér az eszközöktől, ahogy a Find My app. Kikapcsolva az eszközök által maguktól küldött utolsó helyzetet olvassuk, ami kíméli az akkumulátort."
+          "locate": "Minden frissítés friss helyzetet kér az eszközöktől, ahogy a Find My app. Kikapcsolva az eszközök által maguktól küldött utolsó helyzetet olvassuk, ami kíméli az akkumulátort.",
+          "max_accuracy": "Az a helyzet, amelynek lehetséges hibája meghaladja ezt az értéket, figyelmen kívül marad, és az utolsó pontos marad érvényben, így az eszköz nem tűnik tévesen elmozdulónak vagy hazaérkezőnek. A 0 minden helyzetet elfogad; 500 m jó kiindulás."
         }
       }
     }

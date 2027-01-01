@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Ověřovací kód",
-        "description": "Zadejte ověřovací kód, který Apple poslal na vaše důvěryhodná zařízení Apple nebo SMS zprávou. Home Assistant se pak stane důvěryhodnou relací a kód již nebude vyžadován.",
+        "description": "Zadejte ověřovací kód, který Apple poslal na vaše důvěryhodná zařízení Apple nebo SMS zprávou. Home Assistant se pak stane důvěryhodnou relací a kód již nebude vyžadován. Kód nepřišel nebo byl odmítnut? Odešlete formulář s prázdným polem a dostanete jiný.",
         "data": {
           "code": "Ověřovací kód"
+        }
+      },
+      "icloud_resend": {
+        "title": "Získat jiný kód",
+        "menu_options": {
+          "icloud_new_code": "Poslat nový kód",
+          "icloud_sms_code": "Poslat jej přes SMS",
+          "icloud_code": "Zadat kód"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Síť Find My",
         "data": {
-          "scan_interval": "Interval obnovení"
+          "scan_interval": "Interval obnovení",
+          "max_accuracy": "Ignorovat polohy méně přesné než"
         },
         "data_description": {
-          "scan_interval": "Jak často se načítají polohy (15 až 120 minut). Příslušenství odesílá polohu přibližně každých 15 minut: častější dotazy nic nepřinesou a hrozí, že Apple účet omezí."
+          "scan_interval": "Jak často se načítají polohy (15 až 120 minut). Příslušenství odesílá polohu přibližně každých 15 minut: častější dotazy nic nepřinesou a hrozí, že Apple účet omezí.",
+          "max_accuracy": "Poloha, jejíž možná chyba překračuje tuto hodnotu, se ignoruje a ponechá se poslední přesná, aby se nezdálo, že se zařízení omylem pohybuje nebo přichází domů. 0 přijímá každou polohu; 500 m je dobrý začátek."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Interval obnovení",
           "with_family": "Zahrnout zařízení rodiny",
-          "locate": "Žádat zařízení o určení polohy"
+          "locate": "Žádat zařízení o určení polohy",
+          "max_accuracy": "Ignorovat polohy méně přesné než"
         },
         "data_description": {
           "scan_interval": "Jak často se dotazuje iCloud (2 až 60 minut)",
-          "locate": "Každé obnovení požádá zařízení o novou polohu jako aplikace Find My. Vypnuto: čte se poslední poloha, kterou zařízení odeslala sama, což šetří jejich baterii."
+          "locate": "Každé obnovení požádá zařízení o novou polohu jako aplikace Find My. Vypnuto: čte se poslední poloha, kterou zařízení odeslala sama, což šetří jejich baterii.",
+          "max_accuracy": "Poloha, jejíž možná chyba překračuje tuto hodnotu, se ignoruje a ponechá se poslední přesná, aby se nezdálo, že se zařízení omylem pohybuje nebo přichází domů. 0 přijímá každou polohu; 500 m je dobrý začátek."
         }
       }
     }

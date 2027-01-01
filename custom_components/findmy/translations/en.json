@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verification code",
-        "description": "Enter the verification code Apple sent to your trusted Apple devices or by text message. Home Assistant then becomes a trusted session and is not asked again.",
+        "description": "Enter the verification code Apple sent to your trusted Apple devices or by text message. Home Assistant then becomes a trusted session and is not asked again. No code, or a refused one? Submit with the field empty to get another.",
         "data": {
           "code": "Verification code"
+        }
+      },
+      "icloud_resend": {
+        "title": "Get another code",
+        "menu_options": {
+          "icloud_new_code": "Send a new code",
+          "icloud_sms_code": "Send it by text message",
+          "icloud_code": "Enter the code"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Find My network",
         "data": {
-          "scan_interval": "Refresh interval"
+          "scan_interval": "Refresh interval",
+          "max_accuracy": "Ignore positions less accurate than"
         },
         "data_description": {
-          "scan_interval": "How often location reports are fetched (15 to 120 minutes). Accessories upload their position about every 15 minutes: asking more often brings nothing and risks Apple throttling the account."
+          "scan_interval": "How often location reports are fetched (15 to 120 minutes). Accessories upload their position about every 15 minutes: asking more often brings nothing and risks Apple throttling the account.",
+          "max_accuracy": "A position that can be off by more than this is ignored and the last accurate one kept, so that the device does not seem to move or arrive home by mistake. 0 takes every position; 500 m is a good start."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Refresh interval",
           "with_family": "Include family devices",
-          "locate": "Ask the devices to locate themselves"
+          "locate": "Ask the devices to locate themselves",
+          "max_accuracy": "Ignore positions less accurate than"
         },
         "data_description": {
           "scan_interval": "How often iCloud is asked (2 to 60 minutes)",
-          "locate": "Each refresh asks the devices for a fresh position, as the Find My app does. Off, the last position the devices sent on their own is read, which spares their battery."
+          "locate": "Each refresh asks the devices for a fresh position, as the Find My app does. Off, the last position the devices sent on their own is read, which spares their battery.",
+          "max_accuracy": "A position that can be off by more than this is ignored and the last accurate one kept, so that the device does not seem to move or arrive home by mistake. 0 takes every position; 500 m is a good start."
         }
       }
     }

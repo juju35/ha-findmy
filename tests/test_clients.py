@@ -21,6 +21,7 @@ from pyicloud.exceptions import (
     PyiCloud2FARequiredException,
     PyiCloudAPIResponseException,
     PyiCloudFailedLoginException,
+    PyiCloudTrustedDeviceVerificationException,
 )
 
 from custom_components.findmy.const import KIND_ACCESSORY
@@ -218,6 +219,23 @@ async def test_icloud_close_with_the_real_library(hass: HomeAssistant, tmp_path:
     for thread in refreshing:
         await hass.async_add_executor_job(thread.join, 5)
         assert not thread.is_alive()
+
+
+async def test_icloud_code_requests(hass: HomeAssistant, tmp_path: Path) -> None:
+    # The library's own method, that no public one replaces.
+    assert callable(PyiCloudService._request_sms_2fa_code)
+    client = ICloudClient(hass, "jane@example.com", "pw", str(tmp_path), True)
+    for call in (client.request_code(), client.request_code(by_sms=True), client.validate_code("123456")):
+        with pytest.raises(ICloudError, match="Not signed in"):
+            await call
+    api = MagicMock(requires_2fa=True, requires_2sa=False, two_factor_delivery_method="sms")
+    with patch("custom_components.findmy.icloud.PyiCloudService", return_value=api):
+        await client.connect()
+    assert await client.request_code(by_sms=True) == "sms"
+    api._request_sms_2fa_code.assert_called_once_with()
+    api.request_2fa_code.assert_not_called()
+    api.validate_2fa_code.side_effect = PyiCloudTrustedDeviceVerificationException("used")
+    assert await client.validate_code("000000") is False
 
 
 async def test_icloud_client_errors(hass: HomeAssistant, tmp_path: Path) -> None:

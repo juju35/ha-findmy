@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verifieringskod",
-        "description": "Ange verifieringskoden som Apple skickade till dina betrodda Apple-enheter eller via sms. Home Assistant blir då en betrodd session och tillfrågas inte igen.",
+        "description": "Ange verifieringskoden som Apple skickade till dina betrodda Apple-enheter eller via sms. Home Assistant blir då en betrodd session och tillfrågas inte igen. Ingen kod, eller nekad? Skicka formuläret med tomt fält för att få en annan.",
         "data": {
           "code": "Verifieringskod"
+        }
+      },
+      "icloud_resend": {
+        "title": "Få en annan kod",
+        "menu_options": {
+          "icloud_new_code": "Skicka en ny kod",
+          "icloud_sms_code": "Skicka den via sms",
+          "icloud_code": "Ange koden"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Find My-nätverket",
         "data": {
-          "scan_interval": "Uppdateringsintervall"
+          "scan_interval": "Uppdateringsintervall",
+          "max_accuracy": "Ignorera positioner som är mindre exakta än"
         },
         "data_description": {
-          "scan_interval": "Hur ofta platser hämtas (15 till 120 minuter). Tillbehör skickar sin position ungefär var 15:e minut: att fråga oftare ger inget och riskerar att Apple begränsar kontot."
+          "scan_interval": "Hur ofta platser hämtas (15 till 120 minuter). Tillbehör skickar sin position ungefär var 15:e minut: att fråga oftare ger inget och riskerar att Apple begränsar kontot.",
+          "max_accuracy": "En position som kan vara fel med mer än detta värde ignoreras och den senaste exakta behålls, så att enheten inte verkar flytta sig eller komma hem av misstag. 0 godtar alla positioner; 500 m är en bra början."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Uppdateringsintervall",
           "with_family": "Inkludera familjens enheter",
-          "locate": "Be enheterna att lokalisera sig"
+          "locate": "Be enheterna att lokalisera sig",
+          "max_accuracy": "Ignorera positioner som är mindre exakta än"
         },
         "data_description": {
           "scan_interval": "Hur ofta iCloud tillfrågas (2 till 60 minuter)",
-          "locate": "Varje uppdatering ber enheterna om en ny position, som appen Find My gör. Avstängt läses den senaste position enheterna skickade själva, vilket sparar deras batteri."
+          "locate": "Varje uppdatering ber enheterna om en ny position, som appen Find My gör. Avstängt läses den senaste position enheterna skickade själva, vilket sparar deras batteri.",
+          "max_accuracy": "En position som kan vara fel med mer än detta värde ignoreras och den senaste exakta behålls, så att enheten inte verkar flytta sig eller komma hem av misstag. 0 godtar alla positioner; 500 m är en bra början."
         }
       }
     }

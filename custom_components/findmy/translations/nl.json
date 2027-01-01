@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verificatiecode",
-        "description": "Voer de verificatiecode in die Apple naar je vertrouwde Apple-apparaten of per sms heeft gestuurd. Home Assistant wordt dan een vertrouwde sessie en wordt er niet opnieuw om gevraagd.",
+        "description": "Voer de verificatiecode in die Apple naar je vertrouwde Apple-apparaten of per sms heeft gestuurd. Home Assistant wordt dan een vertrouwde sessie en wordt er niet opnieuw om gevraagd. Geen code, of geweigerd? Verzend het formulier met een leeg veld om een andere te krijgen.",
         "data": {
           "code": "Verificatiecode"
+        }
+      },
+      "icloud_resend": {
+        "title": "Een andere code krijgen",
+        "menu_options": {
+          "icloud_new_code": "Nieuwe code sturen",
+          "icloud_sms_code": "Per sms sturen",
+          "icloud_code": "De code invoeren"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Find My-netwerk",
         "data": {
-          "scan_interval": "Vernieuwingsinterval"
+          "scan_interval": "Vernieuwingsinterval",
+          "max_accuracy": "Posities negeren die onnauwkeuriger zijn dan"
         },
         "data_description": {
-          "scan_interval": "Hoe vaak locaties worden opgehaald (15 tot 120 minuten). Accessoires sturen hun positie ongeveer elke 15 minuten: vaker vragen levert niets op en riskeert dat Apple het account beperkt."
+          "scan_interval": "Hoe vaak locaties worden opgehaald (15 tot 120 minuten). Accessoires sturen hun positie ongeveer elke 15 minuten: vaker vragen levert niets op en riskeert dat Apple het account beperkt.",
+          "max_accuracy": "Een positie die er meer dan deze waarde naast kan zitten, wordt genegeerd en de laatste nauwkeurige blijft behouden, zodat het apparaat niet ten onrechte lijkt te bewegen of thuis te komen. 0 accepteert elke positie; 500 m is een goed begin."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Vernieuwingsinterval",
           "with_family": "Apparaten van de familie opnemen",
-          "locate": "Apparaten vragen zich te lokaliseren"
+          "locate": "Apparaten vragen zich te lokaliseren",
+          "max_accuracy": "Posities negeren die onnauwkeuriger zijn dan"
         },
         "data_description": {
           "scan_interval": "Hoe vaak iCloud wordt bevraagd (2 tot 60 minuten)",
-          "locate": "Elke vernieuwing vraagt de apparaten om een nieuwe positie, zoals de app Find My. Uit: de laatste positie die de apparaten uit zichzelf stuurden wordt gelezen, wat hun batterij spaart."
+          "locate": "Elke vernieuwing vraagt de apparaten om een nieuwe positie, zoals de app Find My. Uit: de laatste positie die de apparaten uit zichzelf stuurden wordt gelezen, wat hun batterij spaart.",
+          "max_accuracy": "Een positie die er meer dan deze waarde naast kan zitten, wordt genegeerd en de laatste nauwkeurige blijft behouden, zodat het apparaat niet ten onrechte lijkt te bewegen of thuis te komen. 0 accepteert elke positie; 500 m is een goed begin."
         }
       }
     }

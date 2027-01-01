@@ -49,6 +49,17 @@ class DeviceState:
         """`last_seen` as a datetime."""
         return datetime.fromisoformat(self.last_seen) if self.last_seen else None
 
+    def with_position_of(self, other: DeviceState) -> DeviceState:
+        """A copy with the position of `other`, and when it was recorded."""
+        return self.merged(
+            latitude=other.latitude,
+            longitude=other.longitude,
+            accuracy=other.accuracy,
+            altitude=other.altitude,
+            last_seen=other.last_seen,
+            position_type=other.position_type,
+        )
+
     def as_dict(self) -> dict[str, Any]:
         """The state as saved in the Store."""
         return asdict(self)

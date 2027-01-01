@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Código de verificação",
-        "description": "Introduza o código de verificação que a Apple enviou para os seus dispositivos Apple de confiança ou por SMS. O Home Assistant passa a ser uma sessão de confiança e o código não volta a ser pedido.",
+        "description": "Introduza o código de verificação que a Apple enviou para os seus dispositivos Apple de confiança ou por SMS. O Home Assistant passa a ser uma sessão de confiança e o código não volta a ser pedido. Sem código, ou código recusado? Submeta com o campo vazio para obter outro.",
         "data": {
           "code": "Código de verificação"
+        }
+      },
+      "icloud_resend": {
+        "title": "Obter outro código",
+        "menu_options": {
+          "icloud_new_code": "Enviar um novo código",
+          "icloud_sms_code": "Enviá-lo por SMS",
+          "icloud_code": "Introduzir o código"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Rede Find My",
         "data": {
-          "scan_interval": "Intervalo de atualização"
+          "scan_interval": "Intervalo de atualização",
+          "max_accuracy": "Ignorar posições menos precisas do que"
         },
         "data_description": {
-          "scan_interval": "Com que frequência as localizações são obtidas (15 a 120 minutos). Os acessórios enviam a sua posição cerca de 15 em 15 minutos: pedir mais vezes não traz nada e arrisca que a Apple limite a conta."
+          "scan_interval": "Com que frequência as localizações são obtidas (15 a 120 minutos). Os acessórios enviam a sua posição cerca de 15 em 15 minutos: pedir mais vezes não traz nada e arrisca que a Apple limite a conta.",
+          "max_accuracy": "Uma posição cujo erro possível ultrapasse este valor é ignorada e mantém-se a última precisa, para que o dispositivo não pareça deslocar-se ou chegar a casa por engano. 0 aceita todas as posições; 500 m é um bom começo."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Intervalo de atualização",
           "with_family": "Incluir os dispositivos da família",
-          "locate": "Pedir aos dispositivos que se localizem"
+          "locate": "Pedir aos dispositivos que se localizem",
+          "max_accuracy": "Ignorar posições menos precisas do que"
         },
         "data_description": {
           "scan_interval": "Com que frequência o iCloud é consultado (2 a 60 minutos)",
-          "locate": "Cada atualização pede aos dispositivos uma posição nova, como a app Find My. Desativado, é lida a última posição que os dispositivos enviaram por si, o que poupa a bateria."
+          "locate": "Cada atualização pede aos dispositivos uma posição nova, como a app Find My. Desativado, é lida a última posição que os dispositivos enviaram por si, o que poupa a bateria.",
+          "max_accuracy": "Uma posição cujo erro possível ultrapasse este valor é ignorada e mantém-se a última precisa, para que o dispositivo não pareça deslocar-se ou chegar a casa por engano. 0 aceita todas as posições; 500 m é um bom começo."
         }
       }
     }

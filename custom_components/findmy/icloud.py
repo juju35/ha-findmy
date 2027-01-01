@@ -24,6 +24,7 @@ from pyicloud.exceptions import (
     PyiCloudFailedLoginException,
     PyiCloudNoDevicesException,
     PyiCloudServiceUnavailable,
+    PyiCloudTrustedDeviceVerificationException,
 )
 from requests.exceptions import ConnectionError as RequestsConnectionError
 from requests.exceptions import RequestException, Timeout
@@ -116,13 +117,23 @@ class ICloudClient:
 
         return await self._run(_connect)
 
-    async def request_code(self) -> str:
+    def _signed_in(self) -> PyiCloudService:
+        """The session of the sign-in in progress; there is none when the last attempt failed."""
+        if self._api is None:
+            raise ICloudError("Not signed in to iCloud yet")
+        return self._api
+
+    async def request_code(self, by_sms: bool = False) -> str:
         """Ask Apple to send the verification code; returns how it is delivered (trusted_device, sms...)."""
 
         def _request() -> str:
-            assert self._api is not None
-            self._api.request_2fa_code()
-            return self._api.two_factor_delivery_method
+            api = self._signed_in()
+            if by_sms:
+                # The library only picks the text message by itself, when no trusted device can show a code.
+                api._request_sms_2fa_code()
+            else:
+                api.request_2fa_code()
+            return api.two_factor_delivery_method
 
         return await self._run(_request)
 
@@ -130,12 +141,17 @@ class ICloudClient:
         """Check the verification code and trust the session, so that it is not asked again."""
 
         def _validate() -> bool:
-            assert self._api is not None
-            if not self._api.validate_2fa_code(code):
+            api = self._signed_in()
+            try:
+                if not api.validate_2fa_code(code):
+                    return False
+            except PyiCloudTrustedDeviceVerificationException as err:
+                # A wrong code from a trusted device: it cannot be tried again, a new one has to be sent.
+                _LOGGER.debug("Verification code refused: %s", err)
                 return False
-            if not self._api.is_trusted_session:
-                self._api.trust_session()
-            return not (self._api.requires_2fa or self._api.requires_2sa)
+            if not api.is_trusted_session:
+                api.trust_session()
+            return not (api.requires_2fa or api.requires_2sa)
 
         return await self._run(_validate)
 

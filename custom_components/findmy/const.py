@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "findmy"
-VERSION: Final = "1.1.5"
+VERSION: Final = "1.2.0"
 
 # Config entry data
 CONF_SOURCE: Final = "source"
@@ -24,6 +24,8 @@ ANISETTE_MISMATCH: Final = "(-29003)"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_WITH_FAMILY: Final = "with_family"
 CONF_LOCATE: Final = "locate"
+CONF_MAX_ACCURACY: Final = "max_accuracy"  # metres; a position less accurate is ignored, 0 takes them all
+MAX_ACCURACY_LIMIT: Final = 20000
 
 # Find My network: Apple asks clients not to poll more than every 15 minutes or so; less often lowers the risk
 # of the account being throttled, more often brings nothing (accessories upload reports at that pace anyway).

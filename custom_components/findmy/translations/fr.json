@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Code de validation",
-        "description": "Saisissez le code de validation envoyé par Apple sur vos appareils Apple de confiance ou par SMS. Home Assistant devient alors une session de confiance et le code n'est plus demandé.",
+        "description": "Saisissez le code de validation envoyé par Apple sur vos appareils Apple de confiance ou par SMS. Home Assistant devient alors une session de confiance et le code n'est plus demandé. Pas de code, ou code refusé ? Validez avec le champ vide pour en obtenir un autre.",
         "data": {
           "code": "Code de validation"
+        }
+      },
+      "icloud_resend": {
+        "title": "Obtenir un autre code",
+        "menu_options": {
+          "icloud_new_code": "Envoyer un nouveau code",
+          "icloud_sms_code": "L'envoyer par SMS",
+          "icloud_code": "Saisir le code"
         }
       },
       "network": {
@@ -175,10 +183,12 @@
       "init": {
         "title": "Réseau Find My",
         "data": {
-          "scan_interval": "Intervalle de rafraîchissement"
+          "scan_interval": "Intervalle de rafraîchissement",
+          "max_accuracy": "Ignorer les positions moins précises que"
         },
         "data_description": {
-          "scan_interval": "Fréquence de récupération des positions (15 à 120 minutes). Les accessoires envoient leur position environ toutes les 15 minutes : demander plus souvent n'apporte rien et risque qu'Apple limite le compte."
+          "scan_interval": "Fréquence de récupération des positions (15 à 120 minutes). Les accessoires envoient leur position environ toutes les 15 minutes : demander plus souvent n'apporte rien et risque qu'Apple limite le compte.",
+          "max_accuracy": "Une position dont l'erreur possible dépasse cette valeur est ignorée et la dernière position précise conservée : l'appareil ne semble plus se déplacer ou arriver à la maison par erreur. 0 accepte toutes les positions ; 500 m est un bon début."
         }
       },
       "icloud": {
@@ -186,11 +196,13 @@
         "data": {
           "scan_interval": "Intervalle de rafraîchissement",
           "with_family": "Inclure les appareils de la famille",
-          "locate": "Demander aux appareils de se localiser"
+          "locate": "Demander aux appareils de se localiser",
+          "max_accuracy": "Ignorer les positions moins précises que"
         },
         "data_description": {
           "scan_interval": "Fréquence d'interrogation d'iCloud (2 à 60 minutes)",
-          "locate": "Chaque rafraîchissement demande une position fraîche aux appareils, comme l'app Find My. Désactivé, la dernière position envoyée d'eux-mêmes par les appareils est lue, ce qui ménage leur batterie."
+          "locate": "Chaque rafraîchissement demande une position fraîche aux appareils, comme l'app Find My. Désactivé, la dernière position envoyée d'eux-mêmes par les appareils est lue, ce qui ménage leur batterie.",
+          "max_accuracy": "Une position dont l'erreur possible dépasse cette valeur est ignorée et la dernière position précise conservée : l'appareil ne semble plus se déplacer ou arriver à la maison par erreur. 0 accepte toutes les positions ; 500 m est un bon début."
         }
       }
     }

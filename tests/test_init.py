@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 
@@ -192,6 +193,45 @@ async def test_icloud_position_kept_when_none(
     assert hass.states.get("sensor.jane_s_iphone_battery").state == "76"
 
 
+async def test_vague_positions_are_ignored(
+    hass: HomeAssistant,
+    icloud_entry: MockConfigEntry,
+    icloud_client: MagicMock,
+    network_entry: MockConfigEntry,
+    network_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    for entry in (icloud_entry, network_entry):
+        entry.add_to_hass(hass)
+        hass.config_entries.async_update_entry(entry, options={**entry.options, "max_accuracy": 500})
+    vague = icloud_state("dev2", name="iPad", accuracy=3000.0)
+    icloud_client.fetch.return_value = {"dev1": icloud_state(), "dev2": vague}
+    accessory = _subentry_id(network_entry)
+    network_client.fetch.return_value = {accessory: report(lat=48.1)}
+    assert await hass.config_entries.async_setup(icloud_entry.entry_id)
+    await hass.async_block_till_done()
+    icloud, network = icloud_entry.runtime_data, network_entry.runtime_data
+    await icloud.async_refresh()
+    await network.async_refresh()
+    # No accurate position yet: none, but the rest of the device is there.
+    assert hass.states.get("device_tracker.ipad").state == "unknown"
+    assert hass.states.get("sensor.ipad_battery").state == "76"
+
+    icloud_client.fetch.return_value = {"dev1": icloud_state(latitude=10.0, accuracy=501.0, battery_level=50)}
+    later = report(lat=10.0, status=0x80, when=datetime(2026, 11, 20, 12, 0, tzinfo=UTC))
+    network_client.fetch.return_value = {accessory: replace(later, accuracy=900)}
+    await icloud.async_refresh()
+    await network.async_refresh()
+    assert hass.states.get("device_tracker.jane_s_iphone").attributes["latitude"] == 48.11
+    assert hass.states.get("sensor.jane_s_iphone_battery").state == "50"
+    assert hass.states.get(TRACKER).attributes["latitude"] == 48.1
+    assert hass.states.get("sensor.keys_battery_state").state == "low"
+
+    icloud_client.fetch.return_value = {"dev1": icloud_state(latitude=10.0, accuracy=500.0)}
+    await icloud.async_refresh()
+    assert hass.states.get("device_tracker.jane_s_iphone").attributes["latitude"] == 10.0
+
+
 async def test_icloud_errors(
     hass: HomeAssistant, icloud_entry: MockConfigEntry, icloud_client: MagicMock, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -253,6 +293,54 @@ async def test_icloud_sign_in_wait_is_forgotten(
     icloud_client.connect.side_effect = ICloudError("HTTP 503")
     await _setup(hass, icloud_entry, freezer)
     assert icloud_entry.runtime_data.saved["sign_in_retry"]["failures"] == 1
+
+
+async def test_device_of_two_accounts(
+    hass: HomeAssistant,
+    icloud_entry: MockConfigEntry,
+    icloud_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    async def _refresh(entry: MockConfigEntry, *device_ids: str) -> set[str]:
+        icloud_client.fetch.return_value = {key: icloud_state(key, name=f"Phone {key}") for key in device_ids}
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done(wait_background_tasks=True)
+        return set(entry.runtime_data.data)
+
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        title="joe@example.com",
+        unique_id="icloud_joe@example.com",
+        data={**icloud_entry.data, "apple_id": "joe@example.com"},
+        options=dict(icloud_entry.options),
+    )
+    for entry in (icloud_entry, other):
+        entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(icloud_entry.entry_id)
+    await hass.async_block_till_done()
+    assert await _refresh(icloud_entry, "a", "b") == {"a", "b"}
+    assert await _refresh(other, "b", "c") == {"c"}
+    registry = er.async_get(hass)
+    tracker = registry.async_get_entity_id("device_tracker", DOMAIN, "b")
+    assert registry.async_get(tracker).config_entry_id == icloud_entry.entry_id
+
+    # Each keeps its own across a reload.
+    assert await hass.config_entries.async_reload(other.entry_id)
+    assert set(other.runtime_data.data) == {"c"}
+    # Nothing moves while the first account has not answered since its start.
+    assert await hass.config_entries.async_reload(icloud_entry.entry_id)
+    assert await _refresh(other, "b", "c") == {"c"}
+    assert set(icloud_entry.runtime_data.data) == {"a", "b"}
+
+    # The phone left the first account: released, then taken by the other one.
+    assert await _refresh(icloud_entry, "a") == {"a", "b"}
+    assert await _refresh(other, "b", "c") == {"c"}
+    assert set(icloud_entry.runtime_data.data) == {"a"}
+    assert await _refresh(other, "b", "c") == {"b", "c"}
+    assert registry.async_get(tracker).config_entry_id == other.entry_id
+    assert hass.states.get(tracker).state not in ("unavailable", "unknown")
+    assert "does not generate unique IDs" not in caplog.text
 
 
 async def test_action_errors(
