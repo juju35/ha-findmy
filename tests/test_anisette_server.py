@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 import plistlib
+import re
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -103,12 +104,15 @@ async def test_sign_in_request(status: dict[str, Any], method: str | None) -> No
 CLIENT_NAME = {"X-Apple-Client-App-Name": "akd", "X-Apple-I-Client-Bundle-Id": "com.apple.akd"}
 
 
+SHARED = {**ANSWER, "X-Apple-I-SRL-NO": "0"}
+
+
 @pytest.mark.parametrize(
     ("kind", "added"), [(NamedAccount, CLIENT_NAME), (ServerAccount, {**CLIENT_NAME, "X-Apple-I-MD-M": "machine"})]
 )
 async def test_sign_in_request_is_the_one_of_the_library(kind: type[NamedAccount], added: dict[str, str]) -> None:
-    """Only these headers are added (#27): fails when a new version of the library changes its request."""
-    account = kind(_provider())
+    """Only these headers (#27) and the serial number (#34) differ: fails when the library changes its request."""
+    account = kind(_provider(SHARED))
     answer = MagicMock(ok=True)
     answer.plist = MagicMock(return_value={"Response": {"Status": {"ec": 0}}})
     account._http = MagicMock(post=AsyncMock(return_value=answer), close=AsyncMock())
@@ -121,7 +125,59 @@ async def test_sign_in_request_is_the_one_of_the_library(kind: type[NamedAccount
     bodies = [plistlib.loads(call.kwargs["data"]) for call in (sent, library)]
     for body in bodies:
         body["Request"]["cpd"].pop("X-Apple-I-Client-Time")
+    serials = [body["Request"]["cpd"].pop("X-Apple-I-SRL-NO") for body in bodies]
+    assert serials == [account.to_json()["serial"], "0"]
     assert bodies[0] == bodies[1]
+
+
+def _answering(account: NamedAccount) -> NamedAccount:
+    answer = MagicMock(ok=True)
+    answer.plist = MagicMock(side_effect=lambda: {"Response": {"Status": {"ec": 0}}})
+    account._http = MagicMock(post=AsyncMock(return_value=answer), close=AsyncMock())
+    return account
+
+
+def _sent_serial(account: NamedAccount) -> str:
+    return plistlib.loads(account._http.post.await_args.kwargs["data"])["Request"]["cpd"]["X-Apple-I-SRL-NO"]
+
+
+@pytest.mark.parametrize("shared", ["0", "C02000000000", "C02000010000", None])
+async def test_account_has_its_own_serial_number(shared: str | None) -> None:
+    """Apple refuses the numbers that many share (#34): each account has one, the same for all its requests."""
+    account = _answering(ServerAccount(_provider({**ANSWER, "X-Apple-I-SRL-NO": shared})))
+    await account._gsa_request({"o": "init"})
+    serial = _sent_serial(account)
+    assert re.fullmatch(r"[0-9C-Y]{10}", serial)
+    await account._gsa_request({"o": "complete"})
+    assert _sent_serial(account) == serial
+    assert (await account.get_anisette_headers())["X-Apple-I-SRL-NO"] == serial
+    other = _answering(ServerAccount(_provider({**ANSWER, "X-Apple-I-SRL-NO": shared})))
+    await other._gsa_request({"o": "init"})
+    assert _sent_serial(other) != serial
+    # Kept with the session.
+    state = json.loads(json.dumps(account.to_json()))
+    restored = _answering(ServerAccount(_provider(SHARED), state_info=state))
+    await restored._gsa_request({"o": "init"})
+    assert _sent_serial(restored) == serial
+
+
+async def test_serial_number_of_the_server_is_kept() -> None:
+    account = _answering(ServerAccount(_provider({**ANSWER, "X-Apple-I-SRL-NO": "C02ABCDEFGHJ"})))
+    await account._gsa_request({"o": "init"})
+    assert _sent_serial(account) == "C02ABCDEFGHJ"
+
+
+@pytest.mark.parametrize("before", ["0", "C02000000000"])
+async def test_session_saved_without_a_serial_number(before: str) -> None:
+    """Its requests do not change until it signs in again, which Apple refuses with the number it had."""
+    answer = {**ANSWER, "X-Apple-I-SRL-NO": before}
+    state = json.loads(json.dumps(ServerAccount(_provider(answer)).to_json()))
+    assert "serial" not in state
+    account = _answering(ServerAccount(_provider(answer), state_info=state))
+    assert (await account.get_anisette_headers())["X-Apple-I-SRL-NO"] == before
+    await account._gsa_request({"o": "init"})
+    assert _sent_serial(account) != before
+    assert (await account.get_anisette_headers())["X-Apple-I-SRL-NO"] == account.to_json()["serial"]
 
 
 async def test_sign_in_request_refused() -> None:

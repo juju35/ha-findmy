@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "findmy"
-VERSION: Final = "1.2.0"
+VERSION: Final = "1.2.1"
 
 # Config entry data
 CONF_SOURCE: Final = "source"
