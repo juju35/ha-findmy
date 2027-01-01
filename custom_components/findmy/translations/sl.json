@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Potrditvena koda",
-        "description": "Vnesite potrditveno kodo, ki jo je Apple poslal na vaše zaupanja vredne naprave Apple ali po SMS-u. Home Assistant nato postane zaupanja vredna seja in kode ne bo več zahteval.",
+        "description": "Vnesite potrditveno kodo, ki jo je Apple poslal na vaše zaupanja vredne naprave Apple ali po SMS-u. Home Assistant nato postane zaupanja vredna seja in kode ne bo več zahteval. Ni kode ali je bila zavrnjena? Oddajte obrazec s praznim poljem, da dobite drugo.",
         "data": {
           "code": "Potrditvena koda"
+        }
+      },
+      "icloud_resend": {
+        "title": "Pridobite drugo kodo",
+        "menu_options": {
+          "icloud_new_code": "Pošlji novo kodo",
+          "icloud_sms_code": "Pošlji jo prek SMS",
+          "icloud_code": "Vnesi kodo"
         }
       },
       "network": {

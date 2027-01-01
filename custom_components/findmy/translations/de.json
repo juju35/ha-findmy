@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Bestätigungscode",
-        "description": "Gib den Bestätigungscode ein, den Apple an deine vertrauenswürdigen Apple-Geräte oder per SMS gesendet hat. Home Assistant wird dann eine vertrauenswürdige Sitzung und nicht erneut gefragt.",
+        "description": "Gib den Bestätigungscode ein, den Apple an deine vertrauenswürdigen Apple-Geräte oder per SMS gesendet hat. Home Assistant wird dann eine vertrauenswürdige Sitzung und nicht erneut gefragt. Kein Code oder abgelehnt? Sende das Formular mit leerem Feld ab, um einen anderen zu erhalten.",
         "data": {
           "code": "Bestätigungscode"
+        }
+      },
+      "icloud_resend": {
+        "title": "Anderen Code erhalten",
+        "menu_options": {
+          "icloud_new_code": "Neuen Code senden",
+          "icloud_sms_code": "Per SMS senden",
+          "icloud_code": "Code eingeben"
         }
       },
       "network": {

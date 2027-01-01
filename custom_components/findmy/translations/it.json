@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Codice di verifica",
-        "description": "Inserisci il codice di verifica che Apple ha inviato ai tuoi dispositivi Apple attendibili o via SMS. Home Assistant diventa una sessione attendibile e non viene più richiesto.",
+        "description": "Inserisci il codice di verifica che Apple ha inviato ai tuoi dispositivi Apple attendibili o via SMS. Home Assistant diventa una sessione attendibile e non viene più richiesto. Nessun codice, o codice rifiutato? Invia il modulo con il campo vuoto per riceverne un altro.",
         "data": {
           "code": "Codice di verifica"
+        }
+      },
+      "icloud_resend": {
+        "title": "Ricevi un altro codice",
+        "menu_options": {
+          "icloud_new_code": "Invia un nuovo codice",
+          "icloud_sms_code": "Invialo tramite SMS",
+          "icloud_code": "Inserisci il codice"
         }
       },
       "network": {

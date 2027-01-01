@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verificatiecode",
-        "description": "Voer de verificatiecode in die Apple naar je vertrouwde Apple-apparaten of per sms heeft gestuurd. Home Assistant wordt dan een vertrouwde sessie en wordt er niet opnieuw om gevraagd.",
+        "description": "Voer de verificatiecode in die Apple naar je vertrouwde Apple-apparaten of per sms heeft gestuurd. Home Assistant wordt dan een vertrouwde sessie en wordt er niet opnieuw om gevraagd. Geen code, of geweigerd? Verzend het formulier met een leeg veld om een andere te krijgen.",
         "data": {
           "code": "Verificatiecode"
+        }
+      },
+      "icloud_resend": {
+        "title": "Een andere code krijgen",
+        "menu_options": {
+          "icloud_new_code": "Nieuwe code sturen",
+          "icloud_sms_code": "Per sms sturen",
+          "icloud_code": "De code invoeren"
         }
       },
       "network": {

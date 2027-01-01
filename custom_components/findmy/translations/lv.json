@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verifikācijas kods",
-        "description": "Ievadiet verifikācijas kodu, ko Apple nosūtīja uz jūsu uzticamajām Apple ierīcēm vai ar īsziņu. Pēc tam Home Assistant kļūst par uzticamu sesiju, un kods vairs netiek prasīts.",
+        "description": "Ievadiet verifikācijas kodu, ko Apple nosūtīja uz jūsu uzticamajām Apple ierīcēm vai ar īsziņu. Pēc tam Home Assistant kļūst par uzticamu sesiju, un kods vairs netiek prasīts. Kods nav saņemts vai ir noraidīts? Iesniedziet veidlapu ar tukšu lauku, lai saņemtu citu.",
         "data": {
           "code": "Verifikācijas kods"
+        }
+      },
+      "icloud_resend": {
+        "title": "Saņemt citu kodu",
+        "menu_options": {
+          "icloud_new_code": "Sūtīt jaunu kodu",
+          "icloud_sms_code": "Sūtīt to īsziņā",
+          "icloud_code": "Ievadīt kodu"
         }
       },
       "network": {

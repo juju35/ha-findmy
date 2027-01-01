@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verification code",
-        "description": "Enter the verification code Apple sent to your trusted Apple devices or by text message. Home Assistant then becomes a trusted session and is not asked again.",
+        "description": "Enter the verification code Apple sent to your trusted Apple devices or by text message. Home Assistant then becomes a trusted session and is not asked again. No code, or a refused one? Submit with the field empty to get another.",
         "data": {
           "code": "Verification code"
+        }
+      },
+      "icloud_resend": {
+        "title": "Get another code",
+        "menu_options": {
+          "icloud_new_code": "Send a new code",
+          "icloud_sms_code": "Send it by text message",
+          "icloud_code": "Enter the code"
         }
       },
       "network": {

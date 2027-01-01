@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Ověřovací kód",
-        "description": "Zadejte ověřovací kód, který Apple poslal na vaše důvěryhodná zařízení Apple nebo SMS zprávou. Home Assistant se pak stane důvěryhodnou relací a kód již nebude vyžadován.",
+        "description": "Zadejte ověřovací kód, který Apple poslal na vaše důvěryhodná zařízení Apple nebo SMS zprávou. Home Assistant se pak stane důvěryhodnou relací a kód již nebude vyžadován. Kód nepřišel nebo byl odmítnut? Odešlete formulář s prázdným polem a dostanete jiný.",
         "data": {
           "code": "Ověřovací kód"
+        }
+      },
+      "icloud_resend": {
+        "title": "Získat jiný kód",
+        "menu_options": {
+          "icloud_new_code": "Poslat nový kód",
+          "icloud_sms_code": "Poslat jej přes SMS",
+          "icloud_code": "Zadat kód"
         }
       },
       "network": {

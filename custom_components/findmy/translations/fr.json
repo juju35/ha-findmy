@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Code de validation",
-        "description": "Saisissez le code de validation envoyé par Apple sur vos appareils Apple de confiance ou par SMS. Home Assistant devient alors une session de confiance et le code n'est plus demandé.",
+        "description": "Saisissez le code de validation envoyé par Apple sur vos appareils Apple de confiance ou par SMS. Home Assistant devient alors une session de confiance et le code n'est plus demandé. Pas de code, ou code refusé ? Validez avec le champ vide pour en obtenir un autre.",
         "data": {
           "code": "Code de validation"
+        }
+      },
+      "icloud_resend": {
+        "title": "Obtenir un autre code",
+        "menu_options": {
+          "icloud_new_code": "Envoyer un nouveau code",
+          "icloud_sms_code": "L'envoyer par SMS",
+          "icloud_code": "Saisir le code"
         }
       },
       "network": {

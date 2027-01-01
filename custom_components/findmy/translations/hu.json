@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Ellenőrző kód",
-        "description": "Írd be az ellenőrző kódot, amelyet az Apple a megbízható Apple-eszközeidre vagy SMS-ben küldött. A Home Assistant ezután megbízható munkamenet lesz, és nem kéri újra a kódot.",
+        "description": "Írd be az ellenőrző kódot, amelyet az Apple a megbízható Apple-eszközeidre vagy SMS-ben küldött. A Home Assistant ezután megbízható munkamenet lesz, és nem kéri újra a kódot. Nem jött kód, vagy elutasították? Küldd el az űrlapot üres mezővel, hogy másikat kapj.",
         "data": {
           "code": "Ellenőrző kód"
+        }
+      },
+      "icloud_resend": {
+        "title": "Másik kód kérése",
+        "menu_options": {
+          "icloud_new_code": "Új kód küldése",
+          "icloud_sms_code": "Küldés SMS-ben",
+          "icloud_code": "Kód megadása"
         }
       },
       "network": {

@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Kod weryfikacyjny",
-        "description": "Wpisz kod weryfikacyjny, który Apple wysłał na Twoje zaufane urządzenia Apple lub SMS-em. Home Assistant staje się wtedy zaufaną sesją i kod nie będzie ponownie wymagany.",
+        "description": "Wpisz kod weryfikacyjny, który Apple wysłał na Twoje zaufane urządzenia Apple lub SMS-em. Home Assistant staje się wtedy zaufaną sesją i kod nie będzie ponownie wymagany. Brak kodu lub kod odrzucony? Wyślij formularz z pustym polem, aby otrzymać inny.",
         "data": {
           "code": "Kod weryfikacyjny"
+        }
+      },
+      "icloud_resend": {
+        "title": "Uzyskaj inny kod",
+        "menu_options": {
+          "icloud_new_code": "Wyślij nowy kod",
+          "icloud_sms_code": "Wyślij go SMS-em",
+          "icloud_code": "Wpisz kod"
         }
       },
       "network": {

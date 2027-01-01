@@ -183,7 +183,7 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def _icloud_connect(self, errors: dict[str, str]) -> ConfigFlowResult | None:
+    async def _icloud_connect(self, errors: dict[str, str], by_sms: bool = False) -> ConfigFlowResult | None:
         """Sign in; the next step, or None with `errors` set."""
         if self._icloud is not None:
             await self._icloud.close()
@@ -205,7 +205,7 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             return None
         if needs_code:
             try:
-                delivery = await self._icloud.request_code()
+                delivery = await self._icloud.request_code(by_sms)
             except ICloudError as err:
                 _LOGGER.warning("iCloud did not send a verification code: %s", err)
                 errors["base"] = "code_not_sent"
@@ -219,8 +219,11 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_icloud_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None and self._icloud is not None:
+            code = user_input.get("code", "").strip()
+            if not code:
+                return await self.async_step_icloud_resend()
             try:
-                valid = await self._icloud.validate_code(user_input["code"].strip())
+                valid = await self._icloud.validate_code(code)
             except ICloudAuthError:
                 valid = False
             except ICloudError as err:
@@ -231,11 +234,33 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self._icloud_done()
             if valid is False:
                 errors["base"] = "invalid_code"
+        return self._icloud_code_form(errors)
+
+    def _icloud_code_form(self, errors: dict[str, str]) -> ConfigFlowResult:
         return self.async_show_form(
-            step_id="icloud_code",
-            data_schema=vol.Schema({vol.Required("code"): CODE_SELECTOR}),
-            errors=errors,
+            step_id="icloud_code", data_schema=vol.Schema({vol.Optional("code"): CODE_SELECTOR}), errors=errors
         )
+
+    async def async_step_icloud_resend(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return self.async_show_menu(
+            step_id="icloud_resend", menu_options=["icloud_new_code", "icloud_sms_code", "icloud_code"]
+        )
+
+    async def async_step_icloud_new_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """A new code: Apple sends one for a new sign-in only."""
+        errors: dict[str, str] = {}
+        return await self._icloud_connect(errors) or self._icloud_code_form(errors)
+
+    async def async_step_icloud_sms_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The code by text message, for the sign-in in progress or, when Apple has dropped it, for a new one."""
+        assert self._icloud is not None
+        try:
+            await self._icloud.request_code(by_sms=True)
+        except ICloudError as err:
+            _LOGGER.debug("No text message for this sign-in, signing in again: %s", err)
+            errors: dict[str, str] = {}
+            return await self._icloud_connect(errors, by_sms=True) or self._icloud_code_form(errors)
+        return await self.async_step_icloud_code()
 
     async def _icloud_done(self) -> ConfigFlowResult:
         data = {CONF_SOURCE: SOURCE_ICLOUD, CONF_APPLE_ID: self._apple_id, CONF_PASSWORD: self._password}

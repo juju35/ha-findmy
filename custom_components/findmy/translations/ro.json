@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Cod de verificare",
-        "description": "Introdu codul de verificare trimis de Apple pe dispozitivele tale Apple de încredere sau prin SMS. Home Assistant devine apoi o sesiune de încredere și codul nu mai este cerut.",
+        "description": "Introdu codul de verificare trimis de Apple pe dispozitivele tale Apple de încredere sau prin SMS. Home Assistant devine apoi o sesiune de încredere și codul nu mai este cerut. Niciun cod sau cod refuzat? Trimite formularul cu câmpul gol pentru a primi altul.",
         "data": {
           "code": "Cod de verificare"
+        }
+      },
+      "icloud_resend": {
+        "title": "Obține alt cod",
+        "menu_options": {
+          "icloud_new_code": "Trimite un cod nou",
+          "icloud_sms_code": "Trimite-l prin SMS",
+          "icloud_code": "Introdu codul"
         }
       },
       "network": {

@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Código de verificación",
-        "description": "Introduce el código de verificación que Apple envió a tus dispositivos Apple de confianza o por SMS. Home Assistant pasa a ser una sesión de confianza y no se vuelve a pedir.",
+        "description": "Introduce el código de verificación que Apple envió a tus dispositivos Apple de confianza o por SMS. Home Assistant pasa a ser una sesión de confianza y no se vuelve a pedir. ¿No llega el código o ha sido rechazado? Envía el formulario con el campo vacío para obtener otro.",
         "data": {
           "code": "Código de verificación"
+        }
+      },
+      "icloud_resend": {
+        "title": "Obtener otro código",
+        "menu_options": {
+          "icloud_new_code": "Enviar un código nuevo",
+          "icloud_sms_code": "Enviarlo por SMS",
+          "icloud_code": "Introducir el código"
         }
       },
       "network": {

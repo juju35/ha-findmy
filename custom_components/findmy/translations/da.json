@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Bekræftelseskode",
-        "description": "Indtast den bekræftelseskode, Apple har sendt til dine godkendte Apple-enheder eller via sms. Home Assistant bliver derefter en godkendt session og bliver ikke spurgt igen.",
+        "description": "Indtast den bekræftelseskode, Apple har sendt til dine godkendte Apple-enheder eller via sms. Home Assistant bliver derefter en godkendt session og bliver ikke spurgt igen. Ingen kode, eller blev den afvist? Send formularen med tomt felt for at få en anden.",
         "data": {
           "code": "Bekræftelseskode"
+        }
+      },
+      "icloud_resend": {
+        "title": "Få en anden kode",
+        "menu_options": {
+          "icloud_new_code": "Send en ny kode",
+          "icloud_sms_code": "Send den som sms",
+          "icloud_code": "Indtast koden"
         }
       },
       "network": {

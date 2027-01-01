@@ -22,9 +22,17 @@
       },
       "icloud_code": {
         "title": "Verifieringskod",
-        "description": "Ange verifieringskoden som Apple skickade till dina betrodda Apple-enheter eller via sms. Home Assistant blir då en betrodd session och tillfrågas inte igen.",
+        "description": "Ange verifieringskoden som Apple skickade till dina betrodda Apple-enheter eller via sms. Home Assistant blir då en betrodd session och tillfrågas inte igen. Ingen kod, eller nekad? Skicka formuläret med tomt fält för att få en annan.",
         "data": {
           "code": "Verifieringskod"
+        }
+      },
+      "icloud_resend": {
+        "title": "Få en annan kod",
+        "menu_options": {
+          "icloud_new_code": "Skicka en ny kod",
+          "icloud_sms_code": "Skicka den via sms",
+          "icloud_code": "Ange koden"
         }
       },
       "network": {
