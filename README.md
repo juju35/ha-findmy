@@ -125,6 +125,7 @@ An AirTag reports its position through the Find My network only when it is away 
 | Refresh interval | Find My network | 15 min | 15 to 120 minutes. Accessories upload their position about every 15 minutes: asking more often brings nothing and risks Apple throttling the account |
 | Refresh interval | iCloud | 5 min | 2 to 60 minutes |
 | Include family devices | iCloud | On | Devices of the family members who share their location |
+| Ignore positions less accurate than | Both | 0 (off) | A position that can be off by more than this many metres is ignored: the device keeps its last accurate position and **Last seen** time, and does not seem to arrive home by mistake. 500 m is a good start |
 | Ask the devices to locate themselves | iCloud | On | Each refresh asks the devices for a fresh position, as the Find My app does. Off, the last position they sent on their own is read, which spares their battery |
 
 ## Entities

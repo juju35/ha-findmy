@@ -284,15 +284,21 @@ async def test_options(hass: HomeAssistant, icloud_entry: MockConfigEntry, netwo
     result = await hass.config_entries.options.async_init(icloud_entry.entry_id)
     assert result["step_id"] == "icloud"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_SCAN_INTERVAL: 10, "with_family": False, "locate": False}
+        result["flow_id"], {CONF_SCAN_INTERVAL: 10, "with_family": False, "locate": False, "max_accuracy": 500}
     )
-    assert icloud_entry.options == {CONF_SCAN_INTERVAL: 10, "with_family": False, "locate": False}
+    assert icloud_entry.options == {
+        CONF_SCAN_INTERVAL: 10,
+        "with_family": False,
+        "locate": False,
+        "max_accuracy": 500,
+    }
 
     network_entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(network_entry.entry_id)
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SCAN_INTERVAL: 30})
     assert network_entry.options[CONF_SCAN_INTERVAL] == 30
+    assert network_entry.options["max_accuracy"] == 0
 
 
 async def _subentry(hass: HomeAssistant, entry: MockConfigEntry, menu: str) -> dict:

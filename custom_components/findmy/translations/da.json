@@ -175,10 +175,12 @@
       "init": {
         "title": "Find My-netværket",
         "data": {
-          "scan_interval": "Opdateringsinterval"
+          "scan_interval": "Opdateringsinterval",
+          "max_accuracy": "Ignorer positioner, der er mindre nøjagtige end"
         },
         "data_description": {
-          "scan_interval": "Hvor ofte placeringer hentes (15 til 120 minutter). Tilbehør sender sin position cirka hvert 15. minut: at spørge oftere giver intet og risikerer, at Apple begrænser kontoen."
+          "scan_interval": "Hvor ofte placeringer hentes (15 til 120 minutter). Tilbehør sender sin position cirka hvert 15. minut: at spørge oftere giver intet og risikerer, at Apple begrænser kontoen.",
+          "max_accuracy": "En position, der kan være mere end denne værdi forkert, ignoreres, og den seneste nøjagtige beholdes, så enheden ikke ser ud til at flytte sig eller komme hjem ved en fejl. 0 accepterer alle positioner; 500 m er en god start."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Opdateringsinterval",
           "with_family": "Medtag familiens enheder",
-          "locate": "Bed enhederne om at finde sig selv"
+          "locate": "Bed enhederne om at finde sig selv",
+          "max_accuracy": "Ignorer positioner, der er mindre nøjagtige end"
         },
         "data_description": {
           "scan_interval": "Hvor ofte iCloud forespørges (2 til 60 minutter)",
-          "locate": "Hver opdatering beder enhederne om en ny position, som appen Find My gør. Slået fra læses den seneste position, enhederne selv har sendt, hvilket skåner deres batteri."
+          "locate": "Hver opdatering beder enhederne om en ny position, som appen Find My gør. Slået fra læses den seneste position, enhederne selv har sendt, hvilket skåner deres batteri.",
+          "max_accuracy": "En position, der kan være mere end denne værdi forkert, ignoreres, og den seneste nøjagtige beholdes, så enheden ikke ser ud til at flytte sig eller komme hjem ved en fejl. 0 accepterer alle positioner; 500 m er en god start."
         }
       }
     }

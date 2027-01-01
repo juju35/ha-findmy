@@ -175,10 +175,12 @@
       "init": {
         "title": "Find My-netwerk",
         "data": {
-          "scan_interval": "Vernieuwingsinterval"
+          "scan_interval": "Vernieuwingsinterval",
+          "max_accuracy": "Posities negeren die onnauwkeuriger zijn dan"
         },
         "data_description": {
-          "scan_interval": "Hoe vaak locaties worden opgehaald (15 tot 120 minuten). Accessoires sturen hun positie ongeveer elke 15 minuten: vaker vragen levert niets op en riskeert dat Apple het account beperkt."
+          "scan_interval": "Hoe vaak locaties worden opgehaald (15 tot 120 minuten). Accessoires sturen hun positie ongeveer elke 15 minuten: vaker vragen levert niets op en riskeert dat Apple het account beperkt.",
+          "max_accuracy": "Een positie die er meer dan deze waarde naast kan zitten, wordt genegeerd en de laatste nauwkeurige blijft behouden, zodat het apparaat niet ten onrechte lijkt te bewegen of thuis te komen. 0 accepteert elke positie; 500 m is een goed begin."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Vernieuwingsinterval",
           "with_family": "Apparaten van de familie opnemen",
-          "locate": "Apparaten vragen zich te lokaliseren"
+          "locate": "Apparaten vragen zich te lokaliseren",
+          "max_accuracy": "Posities negeren die onnauwkeuriger zijn dan"
         },
         "data_description": {
           "scan_interval": "Hoe vaak iCloud wordt bevraagd (2 tot 60 minuten)",
-          "locate": "Elke vernieuwing vraagt de apparaten om een nieuwe positie, zoals de app Find My. Uit: de laatste positie die de apparaten uit zichzelf stuurden wordt gelezen, wat hun batterij spaart."
+          "locate": "Elke vernieuwing vraagt de apparaten om een nieuwe positie, zoals de app Find My. Uit: de laatste positie die de apparaten uit zichzelf stuurden wordt gelezen, wat hun batterij spaart.",
+          "max_accuracy": "Een positie die er meer dan deze waarde naast kan zitten, wordt genegeerd en de laatste nauwkeurige blijft behouden, zodat het apparaat niet ten onrechte lijkt te bewegen of thuis te komen. 0 accepteert elke positie; 500 m is een goed begin."
         }
       }
     }

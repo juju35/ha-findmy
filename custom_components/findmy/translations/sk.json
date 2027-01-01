@@ -175,10 +175,12 @@
       "init": {
         "title": "Sieť Find My",
         "data": {
-          "scan_interval": "Interval obnovenia"
+          "scan_interval": "Interval obnovenia",
+          "max_accuracy": "Ignorovať polohy menej presné než"
         },
         "data_description": {
-          "scan_interval": "Ako často sa načítavajú polohy (15 až 120 minút). Príslušenstvo posiela polohu približne každých 15 minút: častejšie dopyty nič neprinesú a hrozí, že Apple účet obmedzí."
+          "scan_interval": "Ako často sa načítavajú polohy (15 až 120 minút). Príslušenstvo posiela polohu približne každých 15 minút: častejšie dopyty nič neprinesú a hrozí, že Apple účet obmedzí.",
+          "max_accuracy": "Poloha, ktorej možná chyba presahuje túto hodnotu, sa ignoruje a ponechá sa posledná presná, aby sa nezdalo, že sa zariadenie omylom pohybuje alebo prichádza domov. 0 prijíma každú polohu; 500 m je dobrý začiatok."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Interval obnovenia",
           "with_family": "Zahrnúť zariadenia rodiny",
-          "locate": "Žiadať zariadenia o určenie polohy"
+          "locate": "Žiadať zariadenia o určenie polohy",
+          "max_accuracy": "Ignorovať polohy menej presné než"
         },
         "data_description": {
           "scan_interval": "Ako často sa dopytuje iCloud (2 až 60 minút)",
-          "locate": "Každé obnovenie požiada zariadenia o novú polohu ako aplikácia Find My. Vypnuté: číta sa posledná poloha, ktorú zariadenia poslali samy, čo šetrí ich batériu."
+          "locate": "Každé obnovenie požiada zariadenia o novú polohu ako aplikácia Find My. Vypnuté: číta sa posledná poloha, ktorú zariadenia poslali samy, čo šetrí ich batériu.",
+          "max_accuracy": "Poloha, ktorej možná chyba presahuje túto hodnotu, sa ignoruje a ponechá sa posledná presná, aby sa nezdalo, že sa zariadenie omylom pohybuje alebo prichádza domov. 0 prijíma každú polohu; 500 m je dobrý začiatok."
         }
       }
     }

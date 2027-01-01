@@ -175,10 +175,12 @@
       "init": {
         "title": "Find My-Netzwerk",
         "data": {
-          "scan_interval": "Aktualisierungsintervall"
+          "scan_interval": "Aktualisierungsintervall",
+          "max_accuracy": "Positionen ignorieren, die ungenauer sind als"
         },
         "data_description": {
-          "scan_interval": "Wie oft Standortberichte abgerufen werden (15 bis 120 Minuten). Zubehör meldet seinen Standort etwa alle 15 Minuten: Häufigeres Abfragen bringt nichts und riskiert, dass Apple das Konto drosselt."
+          "scan_interval": "Wie oft Standortberichte abgerufen werden (15 bis 120 Minuten). Zubehör meldet seinen Standort etwa alle 15 Minuten: Häufigeres Abfragen bringt nichts und riskiert, dass Apple das Konto drosselt.",
+          "max_accuracy": "Eine Position, die um mehr als diesen Wert abweichen kann, wird ignoriert und die letzte genaue behalten, damit sich das Gerät nicht scheinbar bewegt oder fälschlich zu Hause ankommt. 0 übernimmt jede Position; 500 m ist ein guter Anfang."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Aktualisierungsintervall",
           "with_family": "Geräte der Familie einbeziehen",
-          "locate": "Geräte zur Ortung auffordern"
+          "locate": "Geräte zur Ortung auffordern",
+          "max_accuracy": "Positionen ignorieren, die ungenauer sind als"
         },
         "data_description": {
           "scan_interval": "Wie oft iCloud abgefragt wird (2 bis 60 Minuten)",
-          "locate": "Jede Aktualisierung fordert von den Geräten einen frischen Standort an, wie die App Find My. Aus: Der letzte Standort, den die Geräte von selbst gesendet haben, wird gelesen, was ihren Akku schont."
+          "locate": "Jede Aktualisierung fordert von den Geräten einen frischen Standort an, wie die App Find My. Aus: Der letzte Standort, den die Geräte von selbst gesendet haben, wird gelesen, was ihren Akku schont.",
+          "max_accuracy": "Eine Position, die um mehr als diesen Wert abweichen kann, wird ignoriert und die letzte genaue behalten, damit sich das Gerät nicht scheinbar bewegt oder fälschlich zu Hause ankommt. 0 übernimmt jede Position; 500 m ist ein guter Anfang."
         }
       }
     }

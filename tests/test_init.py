@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 
@@ -190,6 +191,45 @@ async def test_icloud_position_kept_when_none(
     state = hass.states.get("device_tracker.jane_s_iphone")
     assert state.attributes["latitude"] == 48.11
     assert hass.states.get("sensor.jane_s_iphone_battery").state == "76"
+
+
+async def test_vague_positions_are_ignored(
+    hass: HomeAssistant,
+    icloud_entry: MockConfigEntry,
+    icloud_client: MagicMock,
+    network_entry: MockConfigEntry,
+    network_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    for entry in (icloud_entry, network_entry):
+        entry.add_to_hass(hass)
+        hass.config_entries.async_update_entry(entry, options={**entry.options, "max_accuracy": 500})
+    vague = icloud_state("dev2", name="iPad", accuracy=3000.0)
+    icloud_client.fetch.return_value = {"dev1": icloud_state(), "dev2": vague}
+    accessory = _subentry_id(network_entry)
+    network_client.fetch.return_value = {accessory: report(lat=48.1)}
+    assert await hass.config_entries.async_setup(icloud_entry.entry_id)
+    await hass.async_block_till_done()
+    icloud, network = icloud_entry.runtime_data, network_entry.runtime_data
+    await icloud.async_refresh()
+    await network.async_refresh()
+    # No accurate position yet: none, but the rest of the device is there.
+    assert hass.states.get("device_tracker.ipad").state == "unknown"
+    assert hass.states.get("sensor.ipad_battery").state == "76"
+
+    icloud_client.fetch.return_value = {"dev1": icloud_state(latitude=10.0, accuracy=501.0, battery_level=50)}
+    later = report(lat=10.0, status=0x80, when=datetime(2026, 11, 20, 12, 0, tzinfo=UTC))
+    network_client.fetch.return_value = {accessory: replace(later, accuracy=900)}
+    await icloud.async_refresh()
+    await network.async_refresh()
+    assert hass.states.get("device_tracker.jane_s_iphone").attributes["latitude"] == 48.11
+    assert hass.states.get("sensor.jane_s_iphone_battery").state == "50"
+    assert hass.states.get(TRACKER).attributes["latitude"] == 48.1
+    assert hass.states.get("sensor.keys_battery_state").state == "low"
+
+    icloud_client.fetch.return_value = {"dev1": icloud_state(latitude=10.0, accuracy=500.0)}
+    await icloud.async_refresh()
+    assert hass.states.get("device_tracker.jane_s_iphone").attributes["latitude"] == 10.0
 
 
 async def test_icloud_errors(

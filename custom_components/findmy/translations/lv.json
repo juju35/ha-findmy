@@ -175,10 +175,12 @@
       "init": {
         "title": "Find My tīkls",
         "data": {
-          "scan_interval": "Atsvaidzināšanas intervāls"
+          "scan_interval": "Atsvaidzināšanas intervāls",
+          "max_accuracy": "Ignorēt atrašanās vietas, kas ir neprecīzākas par"
         },
         "data_description": {
-          "scan_interval": "Cik bieži tiek iegūtas atrašanās vietas (15 līdz 120 minūtes). Piederumi sūta savu atrašanās vietu aptuveni ik pēc 15 minūtēm: biežāka vaicāšana neko nedod un rada risku, ka Apple ierobežos kontu."
+          "scan_interval": "Cik bieži tiek iegūtas atrašanās vietas (15 līdz 120 minūtes). Piederumi sūta savu atrašanās vietu aptuveni ik pēc 15 minūtēm: biežāka vaicāšana neko nedod un rada risku, ka Apple ierobežos kontu.",
+          "max_accuracy": "Atrašanās vieta, kuras iespējamā kļūda pārsniedz šo vērtību, tiek ignorēta un saglabāta pēdējā precīzā, lai neliktos, ka ierīce kļūdas dēļ pārvietojas vai ierodas mājās. 0 pieņem visas atrašanās vietas; 500 m ir labs sākums."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Atsvaidzināšanas intervāls",
           "with_family": "Iekļaut ģimenes ierīces",
-          "locate": "Lūgt ierīcēm noteikt atrašanās vietu"
+          "locate": "Lūgt ierīcēm noteikt atrašanās vietu",
+          "max_accuracy": "Ignorēt atrašanās vietas, kas ir neprecīzākas par"
         },
         "data_description": {
           "scan_interval": "Cik bieži tiek vaicāts iCloud (2 līdz 60 minūtes)",
-          "locate": "Katra atsvaidzināšana lūdz ierīcēm jaunu atrašanās vietu, kā to dara lietotne Find My. Izslēgts: tiek nolasīta pēdējā atrašanās vieta, ko ierīces nosūtīja pašas, kas taupa to akumulatoru."
+          "locate": "Katra atsvaidzināšana lūdz ierīcēm jaunu atrašanās vietu, kā to dara lietotne Find My. Izslēgts: tiek nolasīta pēdējā atrašanās vieta, ko ierīces nosūtīja pašas, kas taupa to akumulatoru.",
+          "max_accuracy": "Atrašanās vieta, kuras iespējamā kļūda pārsniedz šo vērtību, tiek ignorēta un saglabāta pēdējā precīzā, lai neliktos, ka ierīce kļūdas dēļ pārvietojas vai ierodas mājās. 0 pieņem visas atrašanās vietas; 500 m ir labs sākums."
         }
       }
     }

@@ -175,10 +175,12 @@
       "init": {
         "title": "Rete Find My",
         "data": {
-          "scan_interval": "Intervallo di aggiornamento"
+          "scan_interval": "Intervallo di aggiornamento",
+          "max_accuracy": "Ignora le posizioni meno precise di"
         },
         "data_description": {
-          "scan_interval": "Ogni quanto vengono recuperate le posizioni (da 15 a 120 minuti). Gli accessori inviano la loro posizione circa ogni 15 minuti: chiedere più spesso non serve e rischia che Apple limiti l'account."
+          "scan_interval": "Ogni quanto vengono recuperate le posizioni (da 15 a 120 minuti). Gli accessori inviano la loro posizione circa ogni 15 minuti: chiedere più spesso non serve e rischia che Apple limiti l'account.",
+          "max_accuracy": "Una posizione con un possibile errore superiore a questo valore viene ignorata e resta l'ultima precisa, così il dispositivo non sembra spostarsi o arrivare a casa per errore. 0 accetta ogni posizione; 500 m è un buon inizio."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Intervallo di aggiornamento",
           "with_family": "Includi i dispositivi della famiglia",
-          "locate": "Chiedi ai dispositivi di localizzarsi"
+          "locate": "Chiedi ai dispositivi di localizzarsi",
+          "max_accuracy": "Ignora le posizioni meno precise di"
         },
         "data_description": {
           "scan_interval": "Ogni quanto viene interrogato iCloud (da 2 a 60 minuti)",
-          "locate": "Ogni aggiornamento chiede ai dispositivi una posizione nuova, come l'app Find My. Disattivato, viene letta l'ultima posizione inviata spontaneamente dai dispositivi, risparmiando la loro batteria."
+          "locate": "Ogni aggiornamento chiede ai dispositivi una posizione nuova, come l'app Find My. Disattivato, viene letta l'ultima posizione inviata spontaneamente dai dispositivi, risparmiando la loro batteria.",
+          "max_accuracy": "Una posizione con un possibile errore superiore a questo valore viene ignorata e resta l'ultima precisa, così il dispositivo non sembra spostarsi o arrivare a casa per errore. 0 accetta ogni posizione; 500 m è un buon inizio."
         }
       }
     }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +45,7 @@ from .const import (
     CONF_DATA,
     CONF_KIND,
     CONF_LOCATE,
+    CONF_MAX_ACCURACY,
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
     CONF_SOURCE,
@@ -52,6 +54,7 @@ from .const import (
     ICLOUD_DEFAULT_INTERVAL,
     ICLOUD_MAX_INTERVAL,
     ICLOUD_MIN_INTERVAL,
+    MAX_ACCURACY_LIMIT,
     NETWORK_DEFAULT_INTERVAL,
     NETWORK_MAX_INTERVAL,
     NETWORK_MIN_INTERVAL,
@@ -440,8 +443,18 @@ def _factor_value(factor: SecondFactor) -> str:
     return "trusted_device" if factor.kind == "trusted_device" else f"sms_{factor.index}"
 
 
+def _max_accuracy_field(options: Mapping[str, Any]) -> dict[vol.Marker, Any]:
+    return {
+        vol.Required(CONF_MAX_ACCURACY, default=options.get(CONF_MAX_ACCURACY, 0)): NumberSelector(
+            NumberSelectorConfig(
+                min=0, max=MAX_ACCURACY_LIMIT, step=1, unit_of_measurement="m", mode=NumberSelectorMode.BOX
+            )
+        )
+    }
+
+
 class FindMyOptionsFlow(OptionsFlow):
-    """Refresh interval; family devices and locate requests for iCloud."""
+    """Refresh interval and accuracy; family devices and locate requests for iCloud."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -460,7 +473,8 @@ class FindMyOptionsFlow(OptionsFlow):
                             unit_of_measurement="min",
                             mode=NumberSelectorMode.BOX,
                         )
-                    )
+                    ),
+                    **_max_accuracy_field(options),
                 }
             )
             return self.async_show_form(step_id="init", data_schema=schema)
@@ -479,6 +493,7 @@ class FindMyOptionsFlow(OptionsFlow):
                 ),
                 vol.Required(CONF_WITH_FAMILY, default=options.get(CONF_WITH_FAMILY, True)): BooleanSelector(),
                 vol.Required(CONF_LOCATE, default=options.get(CONF_LOCATE, True)): BooleanSelector(),
+                **_max_accuracy_field(options),
             }
         )
         return self.async_show_form(step_id="icloud", data_schema=schema)

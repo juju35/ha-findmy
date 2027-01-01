@@ -175,10 +175,12 @@
       "init": {
         "title": "Rețeaua Find My",
         "data": {
-          "scan_interval": "Interval de actualizare"
+          "scan_interval": "Interval de actualizare",
+          "max_accuracy": "Ignoră pozițiile mai puțin precise de"
         },
         "data_description": {
-          "scan_interval": "Cât de des sunt preluate locațiile (între 15 și 120 de minute). Accesoriile își trimit poziția cam la fiecare 15 minute: a întreba mai des nu aduce nimic și riscă limitarea contului de către Apple."
+          "scan_interval": "Cât de des sunt preluate locațiile (între 15 și 120 de minute). Accesoriile își trimit poziția cam la fiecare 15 minute: a întreba mai des nu aduce nimic și riscă limitarea contului de către Apple.",
+          "max_accuracy": "O poziție a cărei eroare posibilă depășește această valoare este ignorată și se păstrează ultima precisă, astfel încât dispozitivul să nu pară că se mișcă sau că ajunge acasă din greșeală. 0 acceptă orice poziție; 500 m este un început bun."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Interval de actualizare",
           "with_family": "Include dispozitivele familiei",
-          "locate": "Cere dispozitivelor să se localizeze"
+          "locate": "Cere dispozitivelor să se localizeze",
+          "max_accuracy": "Ignoră pozițiile mai puțin precise de"
         },
         "data_description": {
           "scan_interval": "Cât de des este interogat iCloud (între 2 și 60 de minute)",
-          "locate": "Fiecare actualizare cere dispozitivelor o poziție nouă, ca aplicația Find My. Dezactivat, se citește ultima poziție trimisă singure de dispozitive, ceea ce le cruță bateria."
+          "locate": "Fiecare actualizare cere dispozitivelor o poziție nouă, ca aplicația Find My. Dezactivat, se citește ultima poziție trimisă singure de dispozitive, ceea ce le cruță bateria.",
+          "max_accuracy": "O poziție a cărei eroare posibilă depășește această valoare este ignorată și se păstrează ultima precisă, astfel încât dispozitivul să nu pară că se mișcă sau că ajunge acasă din greșeală. 0 acceptă orice poziție; 500 m este un început bun."
         }
       }
     }

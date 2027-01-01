@@ -175,10 +175,12 @@
       "init": {
         "title": "Rede Find My",
         "data": {
-          "scan_interval": "Intervalo de atualização"
+          "scan_interval": "Intervalo de atualização",
+          "max_accuracy": "Ignorar posições menos precisas que"
         },
         "data_description": {
-          "scan_interval": "Com que frequência as localizações são buscadas (15 a 120 minutos). Os acessórios enviam a posição a cada 15 minutos mais ou menos: pedir com mais frequência não traz nada e arrisca a Apple limitar a conta."
+          "scan_interval": "Com que frequência as localizações são buscadas (15 a 120 minutos). Os acessórios enviam a posição a cada 15 minutos mais ou menos: pedir com mais frequência não traz nada e arrisca a Apple limitar a conta.",
+          "max_accuracy": "Uma posição cujo erro possível passe deste valor é ignorada e a última precisa é mantida, para que o dispositivo não pareça se mover ou chegar em casa por engano. 0 aceita todas as posições; 500 m é um bom começo."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Intervalo de atualização",
           "with_family": "Incluir os dispositivos da família",
-          "locate": "Pedir que os dispositivos se localizem"
+          "locate": "Pedir que os dispositivos se localizem",
+          "max_accuracy": "Ignorar posições menos precisas que"
         },
         "data_description": {
           "scan_interval": "Com que frequência o iCloud é consultado (2 a 60 minutos)",
-          "locate": "Cada atualização pede aos dispositivos uma posição nova, como o app Find My. Desativado, é lida a última posição que os dispositivos enviaram por conta própria, o que poupa a bateria."
+          "locate": "Cada atualização pede aos dispositivos uma posição nova, como o app Find My. Desativado, é lida a última posição que os dispositivos enviaram por conta própria, o que poupa a bateria.",
+          "max_accuracy": "Uma posição cujo erro possível passe deste valor é ignorada e a última precisa é mantida, para que o dispositivo não pareça se mover ou chegar em casa por engano. 0 aceita todas as posições; 500 m é um bom começo."
         }
       }
     }

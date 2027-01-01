@@ -28,6 +28,7 @@ from .const import (
     CONF_DATA,
     CONF_KIND,
     CONF_LOCATE,
+    CONF_MAX_ACCURACY,
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
     CONF_WITH_FAMILY,
@@ -68,6 +69,7 @@ class FindMyCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
             update_interval=timedelta(minutes=interval_minutes),
             always_update=False,
         )
+        self.max_accuracy: float = entry.options.get(CONF_MAX_ACCURACY, 0)
         self.store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self.saved: dict[str, Any] = {}
         self.last_fetch: datetime | None = None
@@ -78,6 +80,10 @@ class FindMyCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
         self._status_listeners: list[Callable[[], None]] = []
         self._forget_listeners: list[Callable[[str], None]] = []
         self.data = {}
+
+    def _too_vague(self, accuracy: float | None) -> bool:
+        """Whether a position with this accuracy (metres) is to be ignored."""
+        return bool(self.max_accuracy and accuracy and accuracy > self.max_accuracy)
 
     async def async_load(self) -> None:
         """Restore the saved states, so entities come back at once with their last values."""
@@ -254,7 +260,7 @@ class NetworkCoordinator(FindMyCoordinator):
         for sub_id, report in reports.items():
             current = data.get(sub_id)
             if current is not None and report is not None:
-                data[sub_id] = _apply_report(current, report)
+                data[sub_id] = _apply_report(current, report, self._too_vague(report.accuracy))
 
         # What the library learnt (alignment, derived keys, refreshed tokens) is saved for the next start.
         try:
@@ -272,13 +278,13 @@ class NetworkCoordinator(FindMyCoordinator):
             await self.client.close()
 
 
-def _apply_report(state: DeviceState, report: Report) -> DeviceState:
-    """A new report updates the state only when it is newer than the position already known."""
+def _apply_report(state: DeviceState, report: Report, too_vague: bool) -> DeviceState:
+    """A report moves the accessory only when it is accurate enough and newer than the position already known."""
     battery = battery_state_from_status(report.status)
     newer = state.last_seen is None or datetime.fromisoformat(report.timestamp) > datetime.fromisoformat(
         state.last_seen
     )
-    if not newer:
+    if too_vague or not newer:
         return state.merged(battery_state=battery, battery_level=BATTERY_ESTIMATE[battery])
     return state.merged(
         latitude=report.latitude,
@@ -383,7 +389,8 @@ class ICloudCoordinator(FindMyCoordinator):
         data = dict(self.data or {})
         for device_id, fresh in devices.items():
             current = data.get(device_id)
-            data[device_id] = _merge_icloud(current, fresh)
+            vague = self._too_vague(fresh.accuracy)
+            data[device_id] = _merge_icloud(current, fresh.with_position_of(NO_POSITION) if vague else fresh)
         return data
 
     async def async_shutdown(self) -> None:
@@ -393,23 +400,18 @@ class ICloudCoordinator(FindMyCoordinator):
             await self.client.close()
 
 
+NO_POSITION = DeviceState(device_id="", name="", source="")
+
+
 def _merge_icloud(current: DeviceState | None, fresh: DeviceState) -> DeviceState:
     """A device without a position now keeps the last one it had; an unknown battery keeps the last level."""
     if current is None:
         return fresh
-    changes: dict[str, Any] = {}
-    if not fresh.has_position and current.has_position:
-        changes.update(
-            latitude=current.latitude,
-            longitude=current.longitude,
-            accuracy=current.accuracy,
-            altitude=current.altitude,
-            last_seen=current.last_seen,
-            position_type=current.position_type,
-        )
-    if fresh.battery_level is None and current.battery_level is not None:
-        changes["battery_level"] = current.battery_level
-    return fresh.merged(**changes) if changes else fresh
+    if not fresh.has_position:
+        fresh = fresh.with_position_of(current)
+    if fresh.battery_level is None:
+        fresh = fresh.merged(battery_level=current.battery_level)
+    return fresh
 
 
 def cookie_directory(hass: HomeAssistant, apple_id: str) -> str:

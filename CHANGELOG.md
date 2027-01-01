@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.1.5 - 2027-01-01
+## 1.2.0 - 2027-01-01
+
+### Features
+- New option **Ignore positions less accurate than** (off by default), for iCloud and Find My network accounts: a position that is off by kilometres no longer moves a device, nor makes it arrive home by mistake; the last accurate one is kept.
 
 ### Fixes
 - iCloud accounts: reloading or removing an account (after a change of options or a new sign-in) works again with the latest release of the iCloud library; it failed until Home Assistant was restarted.

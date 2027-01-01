@@ -175,10 +175,12 @@
       "init": {
         "title": "Omrežje Find My",
         "data": {
-          "scan_interval": "Interval osveževanja"
+          "scan_interval": "Interval osveževanja",
+          "max_accuracy": "Prezri položaje, manj natančne od"
         },
         "data_description": {
-          "scan_interval": "Kako pogosto se pridobijo lokacije (od 15 do 120 minut). Dodatki pošljejo svoj položaj približno vsakih 15 minut: pogostejše poizvedbe ne prinesejo ničesar in tvegajo, da Apple račun omeji."
+          "scan_interval": "Kako pogosto se pridobijo lokacije (od 15 do 120 minut). Dodatki pošljejo svoj položaj približno vsakih 15 minut: pogostejše poizvedbe ne prinesejo ničesar in tvegajo, da Apple račun omeji.",
+          "max_accuracy": "Položaj, katerega možna napaka presega to vrednost, se prezre, zadnji natančni pa se ohrani, da se ne zdi, da se naprava pomotoma premika ali prihaja domov. 0 sprejme vsak položaj; 500 m je dober začetek."
         }
       },
       "icloud": {
@@ -186,11 +188,13 @@
         "data": {
           "scan_interval": "Interval osveževanja",
           "with_family": "Vključi naprave družine",
-          "locate": "Prosi naprave, naj se locirajo"
+          "locate": "Prosi naprave, naj se locirajo",
+          "max_accuracy": "Prezri položaje, manj natančne od"
         },
         "data_description": {
           "scan_interval": "Kako pogosto se poizveduje pri iCloud (od 2 do 60 minut)",
-          "locate": "Vsako osveževanje naprave prosi za nov položaj, kot aplikacija Find My. Izklopljeno: prebere se zadnji položaj, ki so ga naprave poslale same, kar varčuje z baterijo."
+          "locate": "Vsako osveževanje naprave prosi za nov položaj, kot aplikacija Find My. Izklopljeno: prebere se zadnji položaj, ki so ga naprave poslale same, kar varčuje z baterijo.",
+          "max_accuracy": "Položaj, katerega možna napaka presega to vrednost, se prezre, zadnji natančni pa se ohrani, da se ne zdi, da se naprava pomotoma premika ali prihaja domov. 0 sprejme vsak položaj; 500 m je dober začetek."
         }
       }
     }
