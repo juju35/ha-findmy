@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -25,7 +25,8 @@ from pyicloud.exceptions import (
     PyiCloudNoDevicesException,
     PyiCloudServiceUnavailable,
 )
-from requests.exceptions import RequestException
+from requests.exceptions import ConnectionError as RequestsConnectionError
+from requests.exceptions import RequestException, Timeout
 
 from .const import ICLOUD_STATUS, SOURCE_ICLOUD
 from .models import DeviceState, icloud_battery
@@ -36,6 +37,10 @@ _LOGGER = logging.getLogger(__name__)
 _IDLE_REFRESH = 7 * 24 * 3600.0
 # Timeout of each HTTP request to iCloud (connect, read), in seconds.
 REQUEST_TIMEOUT = (15, 60)
+
+# Apple's own codes in a refused sign-in: neither says anything about the password.
+_CODE_BLOCKED = "-900007"  # the sign-in looks suspicious: too many attempts, flagged network
+_CODE_LOCKED = "-20209"  # the account is locked until its owner unlocks it
 
 
 class ICloudError(Exception):
@@ -48,6 +53,14 @@ class ICloudAuthError(ICloudError):
 
 class ICloudInvalidCredentials(ICloudAuthError):
     """Wrong Apple ID or password."""
+
+
+class ICloudBlocked(ICloudAuthError):
+    """Apple refused the sign-in as suspicious; trying again soon makes it worse."""
+
+
+class ICloudLocked(ICloudAuthError):
+    """Apple locked the account; its owner has to unlock it."""
 
 
 class ICloudClient:
@@ -69,7 +82,7 @@ class ICloudClient:
             try:
                 return await self._hass.async_add_executor_job(func)
             except PyiCloudFailedLoginException as err:
-                raise ICloudInvalidCredentials(str(err)) from err
+                raise _sign_in_error(err) from err
             except (
                 PyiCloud2FARequiredException,
                 PyiCloud2SARequiredException,
@@ -85,6 +98,9 @@ class ICloudClient:
         """Sign in (reusing the saved session when it is still trusted); True when a verification code is needed."""
 
         def _connect() -> bool:
+            previous, self._api = self._api, None
+            if previous is not None:
+                _stop_refresh_thread(previous)
             api = PyiCloudService(
                 self._apple_id,
                 self._password,
@@ -171,8 +187,53 @@ class ICloudClient:
         """Stop the library's refresh thread."""
         api = self._api
         self._api = None
-        if api is not None and api._devices is not None:
-            api._devices.stop_event.set()
+        if api is not None:
+            await self._hass.async_add_executor_job(_stop_refresh_thread, api)
+
+
+def _stop_refresh_thread(api: PyiCloudService) -> None:
+    """Stop the library's refresh thread (blocking): a method since 2026.12, an event of its device list before."""
+    if hasattr(api, "stop_monitoring"):
+        api.stop_monitoring()
+    elif api._devices is not None:
+        api._devices.stop_event.set()
+
+
+def _causes(err: BaseException | None) -> Iterator[BaseException]:
+    """The error and the ones it was raised from."""
+    while err is not None:
+        yield err
+        err = err.__cause__
+
+
+def _service_codes(response: Any) -> set[str]:
+    """Apple's error codes in the body of a refusal."""
+    try:
+        errors = response.json()["serviceErrors"]
+        return {str(error["code"]) for error in errors}
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return set()
+
+
+def _sign_in_error(err: PyiCloudFailedLoginException) -> ICloudError:
+    """What a failed sign-in really is.
+
+    The library reports an outage, a blocked sign-in and a locked account as a failed login too: taken for a wrong
+    password, they would ask the user to sign in again for nothing.
+    """
+    for cause in _causes(err):
+        if isinstance(cause, (RequestsConnectionError, Timeout)):
+            return ICloudError("Apple could not be reached to sign in")
+        response = getattr(cause, "response", None)
+        codes = _service_codes(response)
+        if _CODE_LOCKED in codes:
+            return ICloudLocked("Apple locked this account for security reasons")
+        if _CODE_BLOCKED in codes:
+            return ICloudBlocked(f"Apple refused this sign-in as suspicious ({_CODE_BLOCKED})")
+        status = getattr(response, "status_code", None)
+        if isinstance(status, int) and status >= 500:
+            return ICloudError(f"Apple's sign-in is unavailable (HTTP {status})")
+    return ICloudInvalidCredentials(str(err))
 
 
 def _set_default_timeout(api: PyiCloudService) -> None:
@@ -203,9 +264,17 @@ def device_state(content: dict[str, Any]) -> DeviceState:
     features = content.get("features") or {}
     battery_status = content.get("batteryStatus")
     battery = icloud_battery(content.get("batteryLevel"))
-    if battery == 0 and battery_status in (None, "Unknown"):
+    if battery == 0:
+        # What iCloud sends for a device it could not reach, whatever the status next to it; a device that is really
+        # empty is off and reports nothing.
         battery = None
-    has_fix = isinstance(location, dict) and location.get("latitude") is not None
+    has_fix = (
+        isinstance(location, dict)
+        and location.get("latitude") is not None
+        and location.get("longitude") is not None
+        # 0, 0 stands for "no position".
+        and bool(location["latitude"] or location["longitude"])
+    )
     return DeviceState(
         device_id=str(content["id"]),
         name=str(content.get("name") or content.get("deviceDisplayName") or "Apple device"),

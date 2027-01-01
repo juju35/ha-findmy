@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Conta Apple ou senha incorreta.",
+      "sign_in_blocked": "A Apple recusou este login por considerá-lo suspeito, geralmente após muitas tentativas. Isso não diz nada sobre a senha: espere algumas horas e tente uma única vez.",
+      "account_locked": "A Apple bloqueou esta Conta Apple por motivos de segurança. Desbloqueie-a em iforgot.apple.com e entre novamente.",
       "apple_refused": "A Apple recusou o login: “{reason}”. Se a conta Apple e a senha estiverem corretas, aguarde alguns minutos e tente novamente, ou informe um servidor anisette nas opções avançadas.",
       "sign_in_failed": "Falha ao entrar: “{reason}”. Tente novamente em alguns minutos ou informe um servidor anisette nas opções avançadas. O erro completo está no log do Home Assistant.",
       "sign_in_failed_server": "Falha ao entrar: “{reason}”. Tente novamente em alguns minutos e verifique se o seu servidor anisette emula um Mac. O erro completo está no log do Home Assistant.",

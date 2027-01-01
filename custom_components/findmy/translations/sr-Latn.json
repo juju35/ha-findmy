@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Pogrešan Apple nalog ili lozinka.",
+      "sign_in_blocked": "Apple je odbio ovu prijavu kao sumnjivu, obično posle mnogo pokušaja. To ne govori ništa o lozinci: sačekajte nekoliko sati, pa pokušajte jednom.",
+      "account_locked": "Apple je zaključao ovaj Apple nalog iz bezbednosnih razloga. Otključajte ga na iforgot.apple.com, pa se ponovo prijavite.",
       "apple_refused": "Apple je odbio prijavu: „{reason}”. Ako su Apple nalog i lozinka ispravni, sačekajte nekoliko minuta i pokušajte ponovo ili unesite anisette server u naprednim opcijama.",
       "sign_in_failed": "Prijava nije uspela: „{reason}”. Pokušajte ponovo za nekoliko minuta ili unesite anisette server u naprednim opcijama. Cela greška je u dnevniku Home Assistant-a.",
       "sign_in_failed_server": "Prijava nije uspela: „{reason}”. Pokušajte ponovo za nekoliko minuta i proverite da li vaš anisette server emulira Mac. Cela greška je u dnevniku Home Assistant-a.",

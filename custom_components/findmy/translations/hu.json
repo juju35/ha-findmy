@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Hibás Apple-fiók vagy jelszó.",
+      "sign_in_blocked": "Az Apple gyanúsként elutasította ezt a bejelentkezést, általában sok próbálkozás után. Ez nem jelenti azt, hogy a jelszó hibás: várj néhány órát, majd próbáld meg egyszer.",
+      "account_locked": "Az Apple biztonsági okokból zárolta ezt az Apple-fiókot. Oldd fel az iforgot.apple.com oldalon, majd jelentkezz be újra.",
       "apple_refused": "Az Apple elutasította a bejelentkezést: „{reason}”. Ha az Apple-fiók és a jelszó helyes, várjon néhány percet, és próbálja újra, vagy adjon meg anisette-szervert a speciális beállításokban.",
       "sign_in_failed": "A bejelentkezés sikertelen: „{reason}”. Próbálja újra néhány perc múlva, vagy adjon meg egy anisette-kiszolgálót a Speciális beállításokban. A teljes hiba a Home Assistant naplójában található.",
       "sign_in_failed_server": "A bejelentkezés sikertelen: „{reason}”. Próbálja újra néhány perc múlva, és ellenőrizze, hogy az anisette-kiszolgálója Macet emulál-e. A teljes hiba a Home Assistant naplójában található.",

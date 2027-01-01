@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import plistlib
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
@@ -14,14 +16,21 @@ from findmy import AsyncAppleAccount, InvalidCredentialsError, LoginState, Unaut
 from findmy.errors import EmptyResponseError
 from findmy.reports.twofactor import AsyncTrustedDeviceSecondFactor
 from homeassistant.core import HomeAssistant
-from pyicloud.exceptions import PyiCloud2FARequiredException, PyiCloudFailedLoginException
+from pyicloud import PyiCloudService
+from pyicloud.exceptions import (
+    PyiCloud2FARequiredException,
+    PyiCloudAPIResponseException,
+    PyiCloudFailedLoginException,
+)
 
 from custom_components.findmy.const import KIND_ACCESSORY
 from custom_components.findmy.icloud import (
     ICloudAuthError,
+    ICloudBlocked,
     ICloudClient,
     ICloudError,
     ICloudInvalidCredentials,
+    ICloudLocked,
     device_state,
 )
 from custom_components.findmy.importer import accessory_from_plist
@@ -92,6 +101,19 @@ def test_device_state_unknowns() -> None:
     assert not state.has_position
 
 
+def test_device_state_placeholders() -> None:
+    """What iCloud sends for a device it cannot reach is not a measure."""
+    state = device_state(
+        {**IPHONE, "batteryLevel": 0, "batteryStatus": "NotCharging", "location": {"latitude": 0.0, "longitude": 0.0}}
+    )
+    assert state.battery_level is None
+    assert state.charging is False
+    assert not state.has_position
+    assert state.last_seen is None
+    # On the equator, a real position.
+    assert device_state({**IPHONE, "location": {"latitude": 0.0, "longitude": 9.45}}).has_position
+
+
 @pytest.mark.parametrize(("status", "battery"), [(0x00, "full"), (0x40, "medium"), (0x80, "low"), (0xC4, "critical")])
 def test_battery_from_status(status: int, battery: str) -> None:
     assert battery_state_from_status(status) == battery
@@ -124,6 +146,78 @@ async def test_icloud_client(hass: HomeAssistant, tmp_path: Path) -> None:
         await client.lost_mode("abc==", "+33", "")
         device.lost_device.assert_called_once_with(number="+33")
         await client.close()
+
+
+def _refusal(status: int, code: str | None = None) -> PyiCloudFailedLoginException:
+    """A sign-in Apple answered with this status, as the library wraps it."""
+    response = MagicMock(status_code=status, text="")
+    response.json.return_value = {"serviceErrors": [{"code": code}]} if code else {}
+    err = PyiCloudFailedLoginException("Failed to initiate srp authentication.")
+    err.__cause__ = PyiCloudAPIResponseException("refused", status, response)
+    return err
+
+
+def _unreachable() -> PyiCloudFailedLoginException:
+    err = PyiCloudFailedLoginException("Failed to initiate srp authentication.")
+    err.__cause__ = PyiCloudAPIResponseException("Request failed to iCloud")
+    err.__cause__.__cause__ = requests.ConnectTimeout()
+    return err
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (_refusal(503), ICloudError),
+        (_unreachable(), ICloudError),
+        (_refusal(400, "-900007"), ICloudBlocked),
+        (_refusal(403, "-20209"), ICloudLocked),
+        (_refusal(401, "-20101"), ICloudInvalidCredentials),
+    ],
+)
+async def test_icloud_sign_in_refusals(
+    hass: HomeAssistant, tmp_path: Path, error: Exception, expected: type[Exception]
+) -> None:
+    client = ICloudClient(hass, "jane@example.com", "pw", str(tmp_path), True)
+    with (
+        patch("custom_components.findmy.icloud.PyiCloudService", side_effect=error),
+        pytest.raises(ICloudError) as raised,
+    ):
+        await client.connect()
+    assert raised.type is expected
+
+
+async def test_icloud_close_with_the_real_library(hass: HomeAssistant, tmp_path: Path) -> None:
+    """The refresh thread of the installed library is stopped by close(), and by a new connection."""
+
+    def _threads() -> set[threading.Thread]:
+        return {thread for thread in threading.enumerate() if thread.daemon}
+
+    def _answer(self: Any, method: str, url: str, **kwargs: Any) -> MagicMock:
+        return MagicMock(json=lambda: {"content": [IPHONE], "serverContext": {}, "userInfo": {}})
+
+    client = ICloudClient(hass, "jane@example.com", "pw", str(tmp_path), False)
+    with (
+        patch.object(PyiCloudService, "authenticate"),
+        patch.object(PyiCloudService, "requires_2fa", False),
+        patch.object(PyiCloudService, "requires_2sa", False),
+        patch.object(PyiCloudService, "get_webservice_url", return_value="https://example.com"),
+        patch("pyicloud.session.PyiCloudSession.request", _answer),
+    ):
+        await client.connect()
+        before = _threads()
+        assert "abc==" in await client.fetch(locate=False)
+        refreshing = _threads() - before
+        await client.connect()
+        for thread in refreshing:
+            await hass.async_add_executor_job(thread.join, 5)
+            assert not thread.is_alive()
+        before = _threads()
+        await client.fetch(locate=False)
+        refreshing = _threads() - before
+        await client.close()
+    for thread in refreshing:
+        await hass.async_add_executor_job(thread.join, 5)
+        assert not thread.is_alive()
 
 
 async def test_icloud_client_errors(hass: HomeAssistant, tmp_path: Path) -> None:

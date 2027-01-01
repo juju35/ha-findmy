@@ -27,7 +27,7 @@ from custom_components.findmy.const import (
     SOURCE_NETWORK,
     SUBENTRY_ACCESSORY,
 )
-from custom_components.findmy.icloud import ICloudError, ICloudInvalidCredentials
+from custom_components.findmy.icloud import ICloudBlocked, ICloudError, ICloudInvalidCredentials, ICloudLocked
 from custom_components.findmy.network import (
     NetworkAnisetteRefused,
     NetworkError,
@@ -100,7 +100,13 @@ async def test_icloud_with_code(hass: HomeAssistant, icloud_client: MagicMock) -
 
 
 @pytest.mark.parametrize(
-    ("error", "expected"), [(ICloudInvalidCredentials("x"), "invalid_auth"), (ICloudError("x"), "cannot_connect")]
+    ("error", "expected"),
+    [
+        (ICloudInvalidCredentials("x"), "invalid_auth"),
+        (ICloudBlocked("x"), "sign_in_blocked"),
+        (ICloudLocked("x"), "account_locked"),
+        (ICloudError("x"), "cannot_connect"),
+    ],
 )
 async def test_icloud_errors(hass: HomeAssistant, icloud_client: MagicMock, error: Exception, expected: str) -> None:
     icloud_client.connect.side_effect = error

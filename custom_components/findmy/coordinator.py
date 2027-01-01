@@ -33,6 +33,8 @@ from .const import (
     CONF_WITH_FAMILY,
     DOMAIN,
     ICLOUD_DEFAULT_INTERVAL,
+    ICLOUD_SIGN_IN_DELAYS,
+    ICLOUD_SIGN_IN_MEMORY,
     NETWORK_DEFAULT_INTERVAL,
     NETWORK_FETCH_TIMEOUT,
     SOURCE_NETWORK,
@@ -49,6 +51,7 @@ _LOGGER = logging.getLogger(__name__)
 # Saved with the session: the entry data holds the session of the last sign-in (config flow), the Store the session as
 # the library last left it. The Store one is used only while it belongs to the same sign-in.
 CONF_SESSION_GENERATION = "session_generation"
+SIGN_IN_RETRY = "sign_in_retry"
 
 
 class FindMyCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
@@ -314,21 +317,57 @@ class ICloudCoordinator(FindMyCoordinator):
             entry.options.get(CONF_WITH_FAMILY, True),
         )
         self._connected = False
+        self._manual = False
 
     async def async_setup(self) -> None:
         """Restore the saved states; the sign-in happens at the first refresh."""
         await self.async_load()
 
+    async def async_manual_refresh(self) -> None:
+        """Refresh now; a sign-in waiting after an outage is tried at once."""
+        self._manual = True
+        try:
+            await super().async_manual_refresh()
+        finally:
+            self._manual = False
+
+    def _sign_in_retry(self) -> tuple[int, datetime | None]:
+        """Sign-ins that failed in a row on an outage, and when the next one is due."""
+        try:
+            saved = self.saved[SIGN_IN_RETRY]
+            failures, due = int(saved["failures"]), datetime.fromisoformat(saved["next"])
+            if datetime.now(UTC) - due > ICLOUD_SIGN_IN_MEMORY:
+                return 0, None
+        except (KeyError, TypeError, ValueError):
+            return 0, None
+        # Never longer than the longest delay, should the clock have moved back.
+        return failures, min(due, datetime.now(UTC) + timedelta(minutes=ICLOUD_SIGN_IN_DELAYS[-1]))
+
     async def _connect(self) -> None:
+        failures, due = self._sign_in_retry()
+        if due is not None and not self._manual and (wait := (due - datetime.now(UTC)).total_seconds()) > 0:
+            raise UpdateFailed("Waiting before signing in to iCloud again after an outage", retry_after=wait)
         try:
             needs_code = await self.client.connect()
         except ICloudAuthError as err:
+            self._clear_sign_in_retry()
             raise ConfigEntryAuthFailed(str(err)) from err
         except ICloudError as err:
-            raise UpdateFailed(str(err)) from err
+            minutes = ICLOUD_SIGN_IN_DELAYS[min(failures, len(ICLOUD_SIGN_IN_DELAYS) - 1)]
+            self.saved[SIGN_IN_RETRY] = {
+                "failures": failures + 1,
+                "next": (datetime.now(UTC) + timedelta(minutes=minutes)).isoformat(),
+            }
+            self._save()
+            raise UpdateFailed(f"{err}; next sign-in in {minutes} min", retry_after=minutes * 60) from err
+        self._clear_sign_in_retry()
         if needs_code:
             raise ConfigEntryAuthFailed("iCloud asks for a verification code")
         self._connected = True
+
+    def _clear_sign_in_retry(self) -> None:
+        if self.saved.pop(SIGN_IN_RETRY, None) is not None:
+            self._save()
 
     async def _fetch(self) -> dict[str, DeviceState]:
         if not self._connected:

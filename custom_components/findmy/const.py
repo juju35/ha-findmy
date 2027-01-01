@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "findmy"
-VERSION: Final = "1.1.4"
+VERSION: Final = "1.1.5"
 
 # Config entry data
 CONF_SOURCE: Final = "source"
@@ -36,6 +36,11 @@ NETWORK_MAX_INTERVAL: Final = 120
 ICLOUD_DEFAULT_INTERVAL: Final = 5
 ICLOUD_MIN_INTERVAL: Final = 2
 ICLOUD_MAX_INTERVAL: Final = 60
+
+# iCloud sign-ins that fail because Apple is unavailable are spaced out (minutes, the last one repeats): repeated
+# attempts are what makes Apple block an account or a network. Kept across restarts, forgotten after a day.
+ICLOUD_SIGN_IN_DELAYS: Final = (1, 5, 15, 30, 60, 120)
+ICLOUD_SIGN_IN_MEMORY: Final = timedelta(days=1)
 
 # A fetch that takes longer is abandoned (and counted as failed): key derivation of an accessory paired years ago
 # can take a while the first time, but never that long once the checkpoint is saved.

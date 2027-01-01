@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Fel Apple-konto eller lösenord.",
+      "sign_in_blocked": "Apple nekade inloggningen som misstänkt, oftast efter många försök. Det säger inget om lösenordet: vänta några timmar och försök sedan en gång.",
+      "account_locked": "Apple har låst det här Apple-kontot av säkerhetsskäl. Lås upp det på iforgot.apple.com och logga sedan in igen.",
       "apple_refused": "Apple nekade inloggningen: ”{reason}”. Om Apple-kontot och lösenordet stämmer, vänta några minuter och försök igen, eller ange en anisette-server under avancerade alternativ.",
       "sign_in_failed": "Inloggningen misslyckades: ”{reason}”. Försök igen om några minuter eller ange en anisette-server under Avancerade alternativ. Hela felet finns i Home Assistant-loggen.",
       "sign_in_failed_server": "Inloggningen misslyckades: ”{reason}”. Försök igen om några minuter och kontrollera att din anisette-server emulerar en Mac. Hela felet finns i Home Assistant-loggen.",
