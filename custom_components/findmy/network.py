@@ -32,7 +32,15 @@ from findmy import (
     UnhandledProtocolError,
 )
 
-from .anisette_server import SERVER_IDENTITY, AnisetteServerError, NamedAccount, ServerAccount, ServerAnisetteProvider
+from .anisette_server import (
+    SERIAL_HEADER,
+    SERVER_IDENTITY,
+    AnisetteServerError,
+    NamedAccount,
+    ServerAccount,
+    ServerAnisetteProvider,
+    new_serial,
+)
 from .checkpoint import export_checkpoint, restore_checkpoint
 from .importer import load_accessory
 from .worker import Worker
@@ -85,6 +93,8 @@ def _guard_provisioning() -> None:
     Apple refuses to register a virtual device (an address or a network it limits, too many registrations) with an
     answer that carries a status instead of the provisioning data: read as it is, it fails with a bare KeyError.
     The request of the engine is wrapped once, so that such an answer raises AnisetteRefusedError with Apple's status.
+    The device also gets the serial number the engine leaves out: Apple has been reported to refuse most of those
+    registered without one.
     """
     try:
         from anisette._session import ProvisioningSession  # noqa: PLC0415 - optional: the engine may change
@@ -95,7 +105,9 @@ def _guard_provisioning() -> None:
         return
 
     def _post(self: Any, url: str, data: str, extra_headers: dict[str, str], cache_key: str | None = None) -> bytes:
-        body: bytes = post(self, url, data, extra_headers, cache_key)
+        # The same number for all the requests of a registration.
+        serial = self.__dict__.setdefault("_findmy_serial", new_serial())
+        body: bytes = post(self, url, data, {SERIAL_HEADER: serial, **extra_headers}, cache_key)
         if cache_key == _FINISH_PROVISIONING:
             reason = _provisioning_refusal(body)
             if reason is not None:

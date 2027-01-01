@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import binascii
 import plistlib
+import secrets
 from typing import Any
 
 from findmy import AsyncAppleAccount, RemoteAnisetteProvider, UnhandledProtocolError
@@ -18,15 +19,18 @@ from findmy import AsyncAppleAccount, RemoteAnisetteProvider, UnhandledProtocolE
 # Apple gave them their tokens for it.
 SERVER_IDENTITY = "server_identity"
 
+SERIAL_HEADER = "X-Apple-I-SRL-NO"
+
 _CLIENT_INFO = "x-mme-client-info"
 _USER_ID = "x-apple-i-md-lu"
 _DEVICE_ID = "x-mme-device-id"
+_SERIAL = "x-apple-i-srl-no"
 # What describes the machine, under the names the library sends.
 _IDENTITY = {
     _USER_ID: "X-Apple-I-MD-LU",
     _DEVICE_ID: "X-Mme-Device-Id",
     "x-apple-i-md-rinfo": "X-Apple-I-MD-RINFO",
-    "x-apple-i-srl-no": "X-Apple-I-SRL-NO",
+    _SERIAL: SERIAL_HEADER,
 }
 # The program that signs in to iCloud on a Mac, for the requests that do not go to the sign-in service itself.
 _ICLOUD_CLIENT = "<com.apple.AOSKit/282 (com.apple.accountsd/113)>"
@@ -37,6 +41,19 @@ _SIGN_IN_CLIENT = {
     "X-Apple-Client-App-Name": "akd",
     "X-Apple-I-Client-Bundle-Id": "com.apple.akd",
 }
+# The serial number of the library, kept by the sessions signed in with it.
+_NO_SERIAL = "0"
+# Serial numbers that are nobody's, sent by many programs and servers. Since January 1, 2027, Apple has been reported to
+# refuse a right password with a number that too many share.
+_SHARED_SERIALS = frozenset({_NO_SERIAL, "C02000000000", "C02000010000"})
+# The characters and the length of the serial numbers of Macs since 2021.
+_SERIAL_CHARACTERS = "0123456789CDFGHJKLMNPQRTVWXY"
+_SERIAL_LENGTH = 10
+
+
+def new_serial() -> str:
+    """A made-up serial number, in the form of the ones of Macs."""
+    return "".join(secrets.choice(_SERIAL_CHARACTERS) for _ in range(_SERIAL_LENGTH))
 
 
 class AnisetteServerError(RuntimeError):
@@ -84,6 +101,8 @@ class ServerAnisetteProvider(RemoteAnisetteProvider):
             self._anisette_data = None  # asked again next time instead of kept
             raise AnisetteServerError("no anisette data in the answer of the anisette server")
         server = self._server()
+        if serial != _NO_SERIAL and server.get(_SERIAL) in _SHARED_SERIALS:
+            del server[_SERIAL]  # the one of the account stays
         headers.update({name: server[key] for key, name in _IDENTITY.items() if server.get(key)})
         if not with_client_info and _CLIENT_INFO in server:
             machine = self.client.rsplit(" <", 1)[0]
@@ -98,11 +117,35 @@ class ServerAnisetteProvider(RemoteAnisetteProvider):
 
 
 class NamedAccount(AsyncAppleAccount):
-    """An Apple Account whose sign-in requests name the program that signs in, which the library leaves out."""
+    """An Apple Account whose requests say what the library leaves out: the program that signs in, a serial number."""
+
+    def __init__(self, anisette: Any, *, state_info: Any = None) -> None:
+        """Restore the serial number of a saved session: none when it was signed in without one."""
+        super().__init__(anisette, state_info=state_info)
+        self._serial: str | None = (state_info or {}).get("serial")
+
+    def to_json(self, path: Any = None, /) -> Any:
+        """The session to save, with its serial number."""
+        state = dict(super().to_json(path))
+        if self._serial:
+            state["serial"] = self._serial
+        return state
+
+    async def get_anisette_headers(self, with_client_info: bool = False, serial: str = _NO_SERIAL) -> dict[str, str]:
+        """The anisette headers of the requests that do not go to the sign-in service itself."""
+        headers: dict[str, str] = await super().get_anisette_headers(with_client_info, self._serial or serial)
+        return headers
+
+    def _sign_in_serial(self) -> str:
+        """The serial number to sign in with, kept from then on: a session saved without one gets it here."""
+        if self._serial is None:
+            self._serial = new_serial()
+        return self._serial
 
     async def _gsa_request(self, parameters: dict[str, Any]) -> dict[str, Any]:
         """A request to the sign-in service."""
-        return await self._send_gsa(parameters, await self._anisette.get_cpd(self._uid, self._devid), {})
+        cpd = await self._anisette.get_cpd(self._uid, self._devid, self._sign_in_serial())
+        return await self._send_gsa(parameters, cpd, {})
 
     async def _send_gsa(
         self, parameters: dict[str, Any], cpd: dict[str, Any], headers: dict[str, str]
@@ -139,7 +182,7 @@ class ServerAccount(NamedAccount):
         await self._anisette.get_headers(self._uid, self._devid)
         self._uid = self._anisette.user_id or self._uid
         self._devid = self._anisette.device_id or self._devid
-        cpd = await self._anisette.get_cpd(self._uid, self._devid)
+        cpd = await self._anisette.get_cpd(self._uid, self._devid, self._sign_in_serial())
         response = await self._send_gsa(parameters, cpd, {"X-Apple-I-MD-M": cpd["X-Apple-I-MD-M"]})
         status = response.get("Status")
         # Apple can ask for a verification code with this status alone, without naming the method.

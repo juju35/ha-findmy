@@ -416,7 +416,12 @@ def test_provisioning_guard_raises_on_refusal() -> None:
     session._request.return_value = refused
     with pytest.raises(AnisetteRefusedError, match="-45061"):
         post(session, "https://gsa", "", {}, "midFinishProvisioning.xml")
-    assert post(session, "https://gsa", "", {}, "midStartProvisioning.xml") == refused
+    assert post(session, "https://gsa", "", {"X-Time": "now"}, "midStartProvisioning.xml") == refused
+    # The device is registered with a serial number, the same in each request (#34).
+    sent = [call.args[2] for call in session._request.call_args_list]
+    assert sent[1]["X-Time"] == "now"
+    assert sent[0]["X-Apple-I-SRL-NO"] == sent[1]["X-Apple-I-SRL-NO"]
+    assert len(sent[0]["X-Apple-I-SRL-NO"]) == 10
 
 
 async def test_network_client_invalid_credentials() -> None:
