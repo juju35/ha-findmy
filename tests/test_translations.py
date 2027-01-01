@@ -75,7 +75,7 @@ def test_translation_parity(language: str) -> None:
 # Serbian: brands, placeholders and identifiers stay in Latin script in the Cyrillic translation.
 _SR_LATIN_ALLOWED = re.compile(
     r"Find My|iCloud|Apple Watch|Apple|iPhone|iPad|Mac|AirPods|AirTag|OwnedBeacons|KeyAlignmentRecords|"
-    r"Home Assistant|SMS|macOS|JSON|[Aa]nisette|[Bb]ase64|DIY|ID|https?://\S+|\{\w+\}|\.zip|\.plist|\.json|\b[Zz]ip\b"
+    r"Home Assistant|SMS|macOS|JSON|[Aa]nisette|[Bb]ase64|DIY|ID|https?://\S+|iforgot\.apple\.com|\{\w+\}|\.zip|\.plist|\.json|\b[Zz]ip\b"
 )
 
 

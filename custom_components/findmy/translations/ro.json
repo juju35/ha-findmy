@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Cont Apple sau parolă greșită.",
+      "sign_in_blocked": "Apple a refuzat această conectare, considerată suspectă, de obicei după multe încercări. Nu are legătură cu parola: așteaptă câteva ore, apoi încearcă o singură dată.",
+      "account_locked": "Apple a blocat acest cont Apple din motive de securitate. Deblochează-l pe iforgot.apple.com, apoi conectează-te din nou.",
       "apple_refused": "Apple a refuzat conectarea: „{reason}”. Dacă contul Apple și parola sunt corecte, așteptați câteva minute și încercați din nou sau indicați un server anisette în opțiunile avansate.",
       "sign_in_failed": "Conectarea a eșuat: „{reason}”. Încercați din nou peste câteva minute sau indicați un server anisette în Opțiuni avansate. Eroarea completă se află în jurnalul Home Assistant.",
       "sign_in_failed_server": "Conectarea a eșuat: „{reason}”. Încercați din nou peste câteva minute și verificați că serverul dvs. anisette emulează un Mac. Eroarea completă se află în jurnalul Home Assistant.",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.5 - 2027-01-01
+
+### Fixes
+- iCloud accounts: reloading or removing an account (after a change of options or a new sign-in) works again with the latest release of the iCloud library; it failed until Home Assistant was restarted.
+- iCloud accounts: an outage of Apple's sign-in is no longer taken for a wrong password, which asked to sign in again for nothing.
+- iCloud accounts: while Apple's sign-in is unavailable, the attempts are spaced out (1, 5, 15, 30, 60, then 120 minutes), across restarts too, so that they do not get the account blocked; the **Refresh** button tries at once.
+- iCloud accounts: a sign-in Apple refuses as suspicious and a locked account have their own message, instead of *Wrong Apple Account or password*.
+- iCloud devices: the 0 % battery iCloud sends for a device it cannot reach is ignored, and the last known level kept: no more false low battery.
+- iCloud devices: the 0, 0 position iCloud sends for a device without one is ignored.
+
 ## 1.1.4 - 2026-12-26
 
 ### Fixes

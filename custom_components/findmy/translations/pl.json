@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Nieprawidłowe konto Apple lub hasło.",
+      "sign_in_blocked": "Apple odrzucił to logowanie jako podejrzane, zwykle po wielu próbach. Nie świadczy to o błędnym haśle: odczekaj kilka godzin i spróbuj jeden raz.",
+      "account_locked": "Apple zablokował to konto Apple ze względów bezpieczeństwa. Odblokuj je na iforgot.apple.com, a następnie zaloguj się ponownie.",
       "apple_refused": "Apple odrzuciło logowanie: „{reason}”. Jeśli konto Apple i hasło są poprawne, odczekaj kilka minut i spróbuj ponownie albo podaj serwer anisette w opcjach zaawansowanych.",
       "sign_in_failed": "Logowanie nie powiodło się: „{reason}”. Spróbuj ponownie za kilka minut lub podaj serwer anisette w opcjach zaawansowanych. Pełny błąd znajduje się w dzienniku Home Assistant.",
       "sign_in_failed_server": "Logowanie nie powiodło się: „{reason}”. Spróbuj ponownie za kilka minut i sprawdź, czy Twój serwer anisette emuluje Maca. Pełny błąd znajduje się w dzienniku Home Assistant.",

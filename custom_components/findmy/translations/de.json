@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Falscher Apple Account oder falsches Passwort.",
+      "sign_in_blocked": "Apple hat diese Anmeldung als verdächtig abgelehnt, meist nach vielen Versuchen. Über das Passwort sagt das nichts aus: Warte ein paar Stunden und versuche es dann einmal.",
+      "account_locked": "Apple hat diesen Apple Account aus Sicherheitsgründen gesperrt. Entsperre ihn auf iforgot.apple.com und melde dich dann erneut an.",
       "apple_refused": "Apple hat die Anmeldung abgelehnt: „{reason}“. Wenn Apple Account und Passwort stimmen, warte einige Minuten und versuche es erneut, oder gib unter Erweiterte Optionen einen Anisette-Server an.",
       "sign_in_failed": "Die Anmeldung ist fehlgeschlagen: „{reason}“. Versuche es in ein paar Minuten erneut oder gib unter „Erweiterte Optionen“ einen Anisette-Server an. Der vollständige Fehler steht im Home-Assistant-Protokoll.",
       "sign_in_failed_server": "Die Anmeldung ist fehlgeschlagen: „{reason}“. Versuche es in ein paar Minuten erneut und prüfe, ob dein Anisette-Server einen Mac emuliert. Der vollständige Fehler steht im Home-Assistant-Protokoll.",

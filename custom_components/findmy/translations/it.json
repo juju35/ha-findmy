@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Account Apple o password errati.",
+      "sign_in_blocked": "Apple ha rifiutato questo accesso perché sospetto, di solito dopo molti tentativi. Non riguarda la password: attendi qualche ora, poi prova una sola volta.",
+      "account_locked": "Apple ha bloccato questo Account Apple per motivi di sicurezza. Sbloccalo su iforgot.apple.com, poi accedi di nuovo.",
       "apple_refused": "Apple ha rifiutato l'accesso: «{reason}». Se l'account Apple e la password sono corretti, attendi qualche minuto e riprova, oppure indica un server anisette nelle opzioni avanzate.",
       "sign_in_failed": "Accesso non riuscito: «{reason}». Riprova tra qualche minuto oppure indica un server anisette nelle opzioni avanzate. L’errore completo è nel registro di Home Assistant.",
       "sign_in_failed_server": "Accesso non riuscito: «{reason}». Riprova tra qualche minuto e verifica che il tuo server anisette emuli un Mac. L’errore completo è nel registro di Home Assistant.",

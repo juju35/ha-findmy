@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Cuenta de Apple o contraseña incorrecta.",
+      "sign_in_blocked": "Apple ha rechazado este inicio de sesión por sospechoso, normalmente tras muchos intentos. Esto no dice nada de la contraseña: espera unas horas y prueba una sola vez.",
+      "account_locked": "Apple ha bloqueado esta cuenta de Apple por motivos de seguridad. Desbloquéala en iforgot.apple.com y vuelve a iniciar sesión.",
       "apple_refused": "Apple rechazó el inicio de sesión: «{reason}». Si la cuenta de Apple y la contraseña son correctas, espera unos minutos y vuelve a intentarlo, o indica un servidor anisette en Opciones avanzadas.",
       "sign_in_failed": "El inicio de sesión ha fallado: «{reason}». Vuelve a intentarlo en unos minutos o indica un servidor anisette en Opciones avanzadas. El error completo está en el registro de Home Assistant.",
       "sign_in_failed_server": "El inicio de sesión ha fallado: «{reason}». Vuelve a intentarlo en unos minutos y comprueba que tu servidor anisette emule un Mac. El error completo está en el registro de Home Assistant.",

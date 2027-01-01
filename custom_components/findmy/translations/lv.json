@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Nepareizs Apple konts vai parole.",
+      "sign_in_blocked": "Apple noraidīja šo pieteikšanos kā aizdomīgu, parasti pēc daudziem mēģinājumiem. Tas neko neliecina par paroli: pagaidiet dažas stundas un tad mēģiniet vienu reizi.",
+      "account_locked": "Apple drošības apsvērumu dēļ bloķēja šo Apple kontu. Atbloķējiet to vietnē iforgot.apple.com un pēc tam piesakieties vēlreiz.",
       "apple_refused": "Apple noraidīja pierakstīšanos: “{reason}”. Ja Apple konts un parole ir pareizi, pagaidiet dažas minūtes un mēģiniet vēlreiz vai norādiet anisette serveri papildu opcijās.",
       "sign_in_failed": "Pierakstīšanās neizdevās: “{reason}”. Mēģiniet vēlreiz pēc dažām minūtēm vai norādiet anisette serveri papildu opcijās. Pilna kļūda ir Home Assistant žurnālā.",
       "sign_in_failed_server": "Pierakstīšanās neizdevās: “{reason}”. Mēģiniet vēlreiz pēc dažām minūtēm un pārbaudiet, vai jūsu anisette serveris emulē Mac. Pilna kļūda ir Home Assistant žurnālā.",

@@ -70,7 +70,7 @@ def battery_state_from_status(status: int) -> str:
 
 
 def icloud_battery(level: Any) -> int | None:
-    """iCloud reports the battery as a 0-1 float; 0 with an unknown status means unknown."""
+    """iCloud reports the battery as a 0-1 float."""
     try:
         value = float(level)
     except (TypeError, ValueError):

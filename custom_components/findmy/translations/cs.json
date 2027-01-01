@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Nesprávný účet Apple nebo heslo.",
+      "sign_in_blocked": "Apple odmítl toto přihlášení jako podezřelé, obvykle po mnoha pokusech. O hesle to nic neříká: počkejte několik hodin a pak to zkuste jednou.",
+      "account_locked": "Apple z bezpečnostních důvodů uzamkl tento účet Apple. Odemkněte jej na iforgot.apple.com a poté se znovu přihlaste.",
       "apple_refused": "Apple odmítl přihlášení: „{reason}“. Pokud jsou účet Apple a heslo správné, počkejte několik minut a zkuste to znovu, nebo zadejte server anisette v pokročilých možnostech.",
       "sign_in_failed": "Přihlášení se nezdařilo: „{reason}“. Zkuste to znovu za několik minut nebo zadejte server anisette v pokročilých možnostech. Celá chyba je v protokolu Home Assistant.",
       "sign_in_failed_server": "Přihlášení se nezdařilo: „{reason}“. Zkuste to znovu za několik minut a zkontrolujte, zda váš server anisette emuluje Mac. Celá chyba je v protokolu Home Assistant.",

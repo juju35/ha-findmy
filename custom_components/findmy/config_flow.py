@@ -60,7 +60,14 @@ from .const import (
     SUBENTRY_ACCESSORY,
 )
 from .coordinator import CONF_SESSION_GENERATION, cookie_directory
-from .icloud import ICloudAuthError, ICloudClient, ICloudError, ICloudInvalidCredentials
+from .icloud import (
+    ICloudAuthError,
+    ICloudBlocked,
+    ICloudClient,
+    ICloudError,
+    ICloudInvalidCredentials,
+    ICloudLocked,
+)
 from .importer import (
     AccessorySpec,
     ImportError_,
@@ -184,6 +191,10 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             needs_code = await self._icloud.connect()
         except ICloudInvalidCredentials:
             errors["base"] = "invalid_auth"
+            return None
+        except (ICloudBlocked, ICloudLocked) as err:
+            _LOGGER.warning("iCloud sign-in refused: %s", err)
+            errors["base"] = "account_locked" if isinstance(err, ICloudLocked) else "sign_in_blocked"
             return None
         except ICloudError as err:
             _LOGGER.warning("iCloud sign-in failed: %s", err)

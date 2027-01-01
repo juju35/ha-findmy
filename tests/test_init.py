@@ -200,6 +200,61 @@ async def test_icloud_errors(
     assert any(f["context"]["source"] == SOURCE_REAUTH for f in hass.config_entries.flow.async_progress())
 
 
+async def test_icloud_sign_in_is_spaced_out(
+    hass: HomeAssistant,
+    icloud_entry: MockConfigEntry,
+    icloud_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    async def _after(**delay: int) -> int:
+        """Sign-ins tried once this much time has passed."""
+        icloud_client.connect.reset_mock()
+        freezer.tick(timedelta(**delay))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        return icloud_client.connect.await_count
+
+    icloud_client.connect.side_effect = ICloudError("HTTP 503")
+    await _setup(hass, icloud_entry, freezer)
+    assert icloud_client.connect.await_count == 1
+    assert not hass.config_entries.flow.async_progress()
+    assert await _after(seconds=50) == 0
+    assert await _after(seconds=15) == 1
+    # The second wait is 5 minutes, and a restart does not shorten it.
+    assert await _after(minutes=2) == 0
+    assert await hass.config_entries.async_reload(icloud_entry.entry_id)
+    assert await _after(seconds=11) == 0
+    assert "Waiting" in icloud_entry.runtime_data.last_error
+    assert await _after(minutes=3) == 1
+
+    # The user asks: tried at once, and the wait is forgotten once it works.
+    icloud_client.connect.reset_mock(side_effect=True)
+    freezer.tick(timedelta(minutes=1))
+    await icloud_entry.runtime_data.async_manual_refresh()
+    icloud_client.connect.assert_awaited_once()
+    assert icloud_entry.runtime_data.last_fetch_ok
+    assert "sign_in_retry" not in icloud_entry.runtime_data.saved
+
+
+async def test_icloud_sign_in_wait_is_forgotten(
+    hass: HomeAssistant,
+    icloud_entry: MockConfigEntry,
+    icloud_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    hass_storage: dict,
+) -> None:
+    hass_storage[f"{DOMAIN}.{icloud_entry.entry_id}"] = {
+        "version": 1,
+        "key": f"{DOMAIN}.{icloud_entry.entry_id}",
+        "data": {
+            "sign_in_retry": {"failures": 6, "next": (datetime.now(UTC) - timedelta(days=2)).isoformat()},
+        },
+    }
+    icloud_client.connect.side_effect = ICloudError("HTTP 503")
+    await _setup(hass, icloud_entry, freezer)
+    assert icloud_entry.runtime_data.saved["sign_in_retry"]["failures"] == 1
+
+
 async def test_action_errors(
     hass: HomeAssistant,
     icloud_entry: MockConfigEntry,

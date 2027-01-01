@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Forkert Apple-konto eller adgangskode.",
+      "sign_in_blocked": "Apple afviste dette login som mistænkeligt, som regel efter mange forsøg. Det siger intet om adgangskoden: vent et par timer, og prøv så én gang.",
+      "account_locked": "Apple har låst denne Apple-konto af sikkerhedsgrunde. Lås den op på iforgot.apple.com, og log derefter ind igen.",
       "apple_refused": "Apple afviste login: “{reason}”. Hvis Apple-kontoen og adgangskoden er korrekte, så vent et par minutter og prøv igen, eller angiv en anisette-server under avancerede indstillinger.",
       "sign_in_failed": "Login mislykkedes: “{reason}”. Prøv igen om et par minutter, eller angiv en anisette-server under Avancerede indstillinger. Hele fejlen står i Home Assistant-loggen.",
       "sign_in_failed_server": "Login mislykkedes: “{reason}”. Prøv igen om et par minutter, og kontrollér, at din anisette-server emulerer en Mac. Hele fejlen står i Home Assistant-loggen.",

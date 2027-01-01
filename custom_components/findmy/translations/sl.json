@@ -78,6 +78,8 @@
     },
     "error": {
       "invalid_auth": "Napačen račun Apple ali geslo.",
+      "sign_in_blocked": "Apple je to prijavo zavrnil kot sumljivo, običajno po številnih poskusih. To ne pove ničesar o geslu: počakajte nekaj ur in nato poskusite enkrat.",
+      "account_locked": "Apple je ta račun Apple zaklenil iz varnostnih razlogov. Odklenite ga na iforgot.apple.com in se nato znova prijavite.",
       "apple_refused": "Apple je zavrnil prijavo: »{reason}«. Če sta račun Apple in geslo pravilna, počakajte nekaj minut in poskusite znova ali vnesite strežnik anisette v naprednih možnostih.",
       "sign_in_failed": "Prijava ni uspela: »{reason}«. Poskusite znova čez nekaj minut ali vnesite strežnik anisette v naprednih možnostih. Celotna napaka je v dnevniku Home Assistant.",
       "sign_in_failed_server": "Prijava ni uspela: »{reason}«. Poskusite znova čez nekaj minut in preverite, ali vaš strežnik anisette emulira Mac. Celotna napaka je v dnevniku Home Assistant.",
