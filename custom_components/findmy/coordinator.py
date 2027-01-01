@@ -167,7 +167,9 @@ class FindMyCoordinator(DataUpdateCoordinator[dict[str, DeviceState]]):
 
     @abstractmethod
     async def async_shutdown(self) -> None:
-        """Close the account."""
+        """Close the account; what waits to be saved is saved now, for a reload to find it."""
+        if self.saved and not self._closed:
+            await self.store.async_save(self.saved)
 
     @callback
     def forget_device(self, device_id: str) -> None:
@@ -324,10 +326,36 @@ class ICloudCoordinator(FindMyCoordinator):
         )
         self._connected = False
         self._manual = False
+        # The devices of the last answer; `data` also holds those iCloud has stopped listing.
+        self._listed: set[str] | None = None
 
     async def async_setup(self) -> None:
         """Restore the saved states; the sign-in happens at the first refresh."""
         await self.async_load()
+        for device_id in self._owners():
+            self.data.pop(device_id, None)
+
+    def _owners(self) -> dict[str, ICloudCoordinator]:
+        """The devices that other accounts hold.
+
+        An iPhone is listed by its own account and by those of its family: the first account to have it keeps it, as
+        two cannot share its entities.
+        """
+        return {
+            device_id: other
+            for entry in self.hass.config_entries.async_entries(DOMAIN)
+            if isinstance(other := getattr(entry, "runtime_data", None), ICloudCoordinator) and other is not self
+            for device_id in other.data
+        }
+
+    @callback
+    def _release(self, device_id: str) -> None:
+        """Leave a device this account no longer lists to another one; a reload removes its entities from here."""
+        if self._listed is None or device_id in self._listed:
+            return
+        self.data = {key: value for key, value in self.data.items() if key != device_id}
+        self._save()
+        self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
 
     async def async_manual_refresh(self) -> None:
         """Refresh now; a sign-in waiting after an outage is tried at once."""
@@ -387,7 +415,13 @@ class ICloudCoordinator(FindMyCoordinator):
             raise UpdateFailed(str(err)) from err
 
         data = dict(self.data or {})
+        self._listed = set(devices)
+        owners = self._owners()
         for device_id, fresh in devices.items():
+            if device_id in owners:
+                # Released, it is taken at the next refresh.
+                owners[device_id]._release(device_id)
+                continue
             current = data.get(device_id)
             vague = self._too_vague(fresh.accuracy)
             data[device_id] = _merge_icloud(current, fresh.with_position_of(NO_POSITION) if vague else fresh)

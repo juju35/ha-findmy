@@ -5,8 +5,10 @@
 ### Features
 - New option **Ignore positions less accurate than** (off by default), for iCloud and Find My network accounts: a position that is off by kilometres no longer moves a device, nor makes it arrive home by mistake; the last accurate one is kept.
 - iCloud sign-in: when the verification code does not come, leave the field empty to get a **new code**, or to get it **by text message**.
+- Several iCloud accounts: a device listed by two of them (its own account and the family of another) is added once, by the first account that has it, and moves to the other one when that account no longer lists it.
 
 ### Fixes
+- What an account learnt in the last 30 seconds (positions, keys, session) is no longer lost when it is reloaded.
 - iCloud sign-in: a mistyped code from a trusted device says *Wrong or expired verification code* instead of *Apple could not be reached*.
 - iCloud accounts: reloading or removing an account (after a change of options or a new sign-in) works again with the latest release of the iCloud library; it failed until Home Assistant was restarted.
 - iCloud accounts: an outage of Apple's sign-in is no longer taken for a wrong password, which asked to sign in again for nothing.

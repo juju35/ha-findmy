@@ -87,7 +87,7 @@ Copy `custom_components/findmy/` to `/config/custom_components/findmy/`, then re
 | Password | Its password |
 | Include family devices | Also add the devices of the family members who share their location with you |
 
-A verification code follows the first time. If it does not come, submit the form with the code left empty to get a new one or to get it by text message. Every device of the account appears with its position, battery, status and actions.
+A verification code follows the first time. If it does not come, submit the form with the code left empty to get a new one or to get it by text message. Every device of the account appears with its position, battery, status and actions. A device that two of your accounts list (its own and the family of another) is added once, by the first account that has it.
 
 ### Find My network account
 

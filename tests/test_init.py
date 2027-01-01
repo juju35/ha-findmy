@@ -295,6 +295,54 @@ async def test_icloud_sign_in_wait_is_forgotten(
     assert icloud_entry.runtime_data.saved["sign_in_retry"]["failures"] == 1
 
 
+async def test_device_of_two_accounts(
+    hass: HomeAssistant,
+    icloud_entry: MockConfigEntry,
+    icloud_client: MagicMock,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    async def _refresh(entry: MockConfigEntry, *device_ids: str) -> set[str]:
+        icloud_client.fetch.return_value = {key: icloud_state(key, name=f"Phone {key}") for key in device_ids}
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done(wait_background_tasks=True)
+        return set(entry.runtime_data.data)
+
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        title="joe@example.com",
+        unique_id="icloud_joe@example.com",
+        data={**icloud_entry.data, "apple_id": "joe@example.com"},
+        options=dict(icloud_entry.options),
+    )
+    for entry in (icloud_entry, other):
+        entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(icloud_entry.entry_id)
+    await hass.async_block_till_done()
+    assert await _refresh(icloud_entry, "a", "b") == {"a", "b"}
+    assert await _refresh(other, "b", "c") == {"c"}
+    registry = er.async_get(hass)
+    tracker = registry.async_get_entity_id("device_tracker", DOMAIN, "b")
+    assert registry.async_get(tracker).config_entry_id == icloud_entry.entry_id
+
+    # Each keeps its own across a reload.
+    assert await hass.config_entries.async_reload(other.entry_id)
+    assert set(other.runtime_data.data) == {"c"}
+    # Nothing moves while the first account has not answered since its start.
+    assert await hass.config_entries.async_reload(icloud_entry.entry_id)
+    assert await _refresh(other, "b", "c") == {"c"}
+    assert set(icloud_entry.runtime_data.data) == {"a", "b"}
+
+    # The phone left the first account: released, then taken by the other one.
+    assert await _refresh(icloud_entry, "a") == {"a", "b"}
+    assert await _refresh(other, "b", "c") == {"c"}
+    assert set(icloud_entry.runtime_data.data) == {"a"}
+    assert await _refresh(other, "b", "c") == {"b", "c"}
+    assert registry.async_get(tracker).config_entry_id == other.entry_id
+    assert hass.states.get(tracker).state not in ("unavailable", "unknown")
+    assert "does not generate unique IDs" not in caplog.text
+
+
 async def test_action_errors(
     hass: HomeAssistant,
     icloud_entry: MockConfigEntry,

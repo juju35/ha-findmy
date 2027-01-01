@@ -17,6 +17,8 @@ _.async_get_options_flow  # unused method (custom_components/findmy/config_flow.
 _.async_get_supported_subentry_types  # unused method (custom_components/findmy/config_flow.py)
 _.async_step_user  # unused method (custom_components/findmy/config_flow.py)
 _.async_step_icloud  # unused method (custom_components/findmy/config_flow.py)
+_.async_step_icloud_new_code  # unused method (custom_components/findmy/config_flow.py)
+_.async_step_icloud_sms_code  # unused method (custom_components/findmy/config_flow.py)
 _.async_step_network_sms_code  # unused method (custom_components/findmy/config_flow.py)
 _.async_step_reauth  # unused method (custom_components/findmy/config_flow.py)
 entry_data  # unused variable (custom_components/findmy/config_flow.py)
