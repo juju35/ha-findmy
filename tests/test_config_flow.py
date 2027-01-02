@@ -226,6 +226,9 @@ async def test_network_single_method(hass: HomeAssistant, network_client: MagicM
             None,
             "anisette_mismatch",
         ),
+        (NetworkAnisetteRefused("environment mismatch (-29004)"), None, "anisette_mismatch"),
+        # #34: with a server, it is the device of the server
+        (NetworkAnisetteRefused("environment mismatch (-29004)"), "http://ani", "anisette_refused_server"),
     ],
 )
 async def test_network_errors(
@@ -242,6 +245,8 @@ async def test_network_errors(
         assert result["description_placeholders"] == {"reason": "Your Apple ID was locked."}
     if expected.startswith("sign_in_failed"):
         assert result["description_placeholders"] == {"reason": "MaxRetryError: download failed"}
+    if expected == "anisette_refused_server":
+        assert result["description_placeholders"] == {"reason": "environment mismatch (-29004)"}
     if expected == "anisette_refused":
         assert result["description_placeholders"] == {"reason": "Device not allowed (-45061)"}
 

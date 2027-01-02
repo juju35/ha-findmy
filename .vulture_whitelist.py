@@ -1,4 +1,5 @@
 _._gsa_request  # unused method (custom_components/findmy/anisette_server.py)
+_._get_ani  # unused method (custom_components/findmy/anisette_server.py)
 CONFIG_SCHEMA  # unused variable (custom_components/findmy/__init__.py)
 async_setup_entry  # unused function (custom_components/findmy/__init__.py)
 async_unload_entry  # unused function (custom_components/findmy/__init__.py)
