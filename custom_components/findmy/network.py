@@ -24,7 +24,6 @@ from findmy import (
     InvalidCredentialsError,
     InvalidStateError,
     KeyPair,
-    LocalAnisetteProvider,
     LocationReport,
     LoginState,
     SmsSecondFactorMethod,
@@ -33,9 +32,12 @@ from findmy import (
 )
 
 from .anisette_server import (
+    REGISTRATION_SERIAL,
     SERIAL_HEADER,
     SERVER_IDENTITY,
     AnisetteServerError,
+    LocalAccount,
+    MachineRefusedError,
     NamedAccount,
     ServerAccount,
     ServerAnisetteProvider,
@@ -77,7 +79,7 @@ class NetworkSignInFailed(NetworkError):
 
 
 class NetworkAnisetteRefused(NetworkError):
-    """Apple refused to register the virtual device of the anisette generated here: the reason is Apple's status."""
+    """Apple refused the virtual device of the anisette, here or on a server: the reason is Apple's status."""
 
 
 class AnisetteRefusedError(RuntimeError):
@@ -106,7 +108,7 @@ def _guard_provisioning() -> None:
 
     def _post(self: Any, url: str, data: str, extra_headers: dict[str, str], cache_key: str | None = None) -> bytes:
         # The same number for all the requests of a registration.
-        serial = self.__dict__.setdefault("_findmy_serial", new_serial())
+        serial = self.__dict__.setdefault(REGISTRATION_SERIAL, new_serial())
         body: bytes = post(self, url, data, {SERIAL_HEADER: serial, **extra_headers}, cache_key)
         if cache_key == _FINISH_PROVISIONING:
             reason = _provisioning_refusal(body)
@@ -187,7 +189,7 @@ class NetworkClient:
             if anisette_url:
                 self._account = ServerAccount(ServerAnisetteProvider(anisette_url))
             else:
-                self._account = NamedAccount(anisette=LocalAnisetteProvider(libs_path=self._libs))
+                self._account = LocalAccount(self._libs)
             return await self._account.login(email, password)
 
         async def _login() -> bool:
@@ -205,6 +207,9 @@ class NetworkClient:
                         raise
                     _LOGGER.warning("Local anisette failed (%s): its saved libraries were removed, trying again", err)
                     state = await _attempt()
+            except MachineRefusedError as err:
+                _LOGGER.warning("Apple refused to sign in from the anisette device: %s", err)
+                raise NetworkAnisetteRefused(str(err)) from err
             except InvalidCredentialsError as err:
                 raise NetworkInvalidCredentials(str(err)) from err
             except AnisetteRefusedError as err:

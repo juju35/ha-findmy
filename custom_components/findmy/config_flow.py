@@ -326,9 +326,14 @@ class FindMyConfigFlow(ConfigFlow, domain=DOMAIN):
             self._sign_in_error(err, errors, placeholders)
             return None
         except NetworkAnisetteRefused as err:
-            # "Environment mismatch" (-29003): Apple rejects the emulated device itself, not the address or the pace of
-            # the attempts: only an anisette server gets past it, waiting does not (#15).
-            errors["base"] = "anisette_mismatch" if ANISETTE_MISMATCH in str(err) else "anisette_refused"
+            # "Environment mismatch" (-29003 at the registration, -29004 at the sign-in): Apple rejects the emulated
+            # device itself, not the address or the pace of the attempts: another device gets past it, waiting does
+            # not (#15, #34).
+            if self._anisette_url:
+                errors["base"] = "anisette_refused_server"
+            else:
+                mismatch = any(code in str(err) for code in ANISETTE_MISMATCH)
+                errors["base"] = "anisette_mismatch" if mismatch else "anisette_refused"
             placeholders["reason"] = str(err)
             return None
         except (NetworkError, TimeoutError) as err:

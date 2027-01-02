@@ -1,25 +1,40 @@
-"""Sign-in through an anisette server, under the identity of the machine that server emulates.
+"""Sign-in under the identity of the machine the anisette data come from: an anisette server, or the one emulated here.
 
 Apple ties the anisette data to the machine it was generated for: its user and device identifiers, its routing info
-and its model and system. The library takes only the one-time password and the machine id from the server and makes up
-the rest, which Apple can tell apart. Here, everything the server says about its machine is sent as it is.
+and its model and system. The library takes only the one-time password and the machine id from a server and makes up
+the rest, which Apple can tell apart. Here, everything the server says about its machine is sent as it is. Without a
+server, the library registers a machine under one identity and signs in under another: here, both are the same.
 """
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
+import contextlib
 import plistlib
 import secrets
+import uuid
+from pathlib import Path
 from typing import Any
 
-from findmy import AsyncAppleAccount, RemoteAnisetteProvider, UnhandledProtocolError
+from anisette import Anisette, AnisetteDeviceConfig
+
+from findmy import (
+    AsyncAppleAccount,
+    InvalidCredentialsError,
+    LocalAnisetteProvider,
+    RemoteAnisetteProvider,
+    UnhandledProtocolError,
+)
 
 # In the saved session: signed in under the identity of the server. Sessions saved before keep the one they had, as
 # Apple gave them their tokens for it.
 SERVER_IDENTITY = "server_identity"
 
 SERIAL_HEADER = "X-Apple-I-SRL-NO"
+# Where the registration of an emulated machine keeps the serial number it sends.
+REGISTRATION_SERIAL = "_findmy_serial"
 
 _CLIENT_INFO = "x-mme-client-info"
 _USER_ID = "x-apple-i-md-lu"
@@ -35,6 +50,8 @@ _IDENTITY = {
 # The program that signs in to iCloud on a Mac, for the requests that do not go to the sign-in service itself.
 _ICLOUD_CLIENT = "<com.apple.AOSKit/282 (com.apple.accountsd/113)>"
 _TWO_FACTOR_STATUS = 409
+# "Possible environment mismatch": Apple refuses the machine, before it looks at the account.
+_MACHINE_REFUSED = -29004
 # The program that signs in, named to the sign-in service: without it, Apple has been reported to refuse a right
 # password since December 25, 2026.
 _SIGN_IN_CLIENT = {
@@ -54,6 +71,10 @@ _SERIAL_LENGTH = 10
 def new_serial() -> str:
     """A made-up serial number, in the form of the ones of Macs."""
     return "".join(secrets.choice(_SERIAL_CHARACTERS) for _ in range(_SERIAL_LENGTH))
+
+
+class MachineRefusedError(InvalidCredentialsError):
+    """Apple refuses to sign in from this machine, whatever the account."""
 
 
 class AnisetteServerError(RuntimeError):
@@ -165,7 +186,58 @@ class NamedAccount(AsyncAppleAccount):
         if not answer.ok:
             raise UnhandledProtocolError(f"Error response for GSA request: {answer.status_code}")
         response: dict[str, Any] = answer.plist()["Response"]
+        status = response.get("Status")
+        if isinstance(status, dict) and status.get("ec") == _MACHINE_REFUSED:
+            raise MachineRefusedError(f"{status.get('em') or 'environment mismatch'} ({_MACHINE_REFUSED})")
         return response
+
+
+class EmulatedMachine(LocalAnisetteProvider):
+    """Anisette data of a new machine emulated here, registered under an identity known from the start.
+
+    Once saved, the machine keeps this identity in its own data: the provider of the library restores it.
+    """
+
+    def __init__(self, libs_path: Path | None) -> None:
+        super().__init__(libs_path=libs_path)
+        self._libs = libs_path
+        self.user_id = secrets.token_hex(32).upper()
+        self.device_id = str(uuid.uuid4()).upper()
+        self.serial = new_serial()
+
+    async def _get_ani(self) -> Anisette:
+        """The anisette engine, its machine registered."""
+        if self._ani is None:
+            self._ani = await asyncio.get_running_loop().run_in_executor(None, self._register)
+        return self._ani
+
+    def _register(self) -> Anisette:
+        """Load the engine and register the machine (blocking: downloads, emulation, requests to Apple)."""
+        files = [self._libs] if self._libs is not None and self._libs.exists() else []
+        config = AnisetteDeviceConfig(
+            server_friendly_description=self.client,
+            unique_device_id=self.device_id,
+            adi_id=secrets.token_hex(8),
+            local_user_uuid=self.user_id,
+        )
+        ani = Anisette.load(*files, default_device_config=config)
+        if self._libs is not None:
+            ani.save_libs(self._libs)
+        with contextlib.suppress(AttributeError):  # the engine may change: another made-up number is sent then
+            ani._ani_provider.provisioning_session.__dict__[REGISTRATION_SERIAL] = self.serial
+        ani.provision()
+        return ani
+
+
+class LocalAccount(NamedAccount):
+    """An Apple Account to sign in from a new machine emulated here."""
+
+    def __init__(self, libs_path: Path | None) -> None:
+        machine = EmulatedMachine(libs_path)
+        super().__init__(machine)
+        self._uid = machine.user_id
+        self._devid = machine.device_id
+        self._serial = machine.serial
 
 
 class ServerAccount(NamedAccount):

@@ -290,7 +290,7 @@ async def test_network_client() -> None:
     spec = accessory_from_plist(beacon_plist(), name="Keys")
     client = NetworkClient("test")
     try:
-        with patch("custom_components.findmy.network.NamedAccount", return_value=account):
+        with patch("custom_components.findmy.network.LocalAccount", return_value=account):
             assert await client.login("jane@example.com", "pw", None) is False
         assert await client.fetch(10) == {}  # no accessory
         await client.set_accessories(
@@ -340,7 +340,7 @@ async def test_network_client_drops_damaged_anisette_libs(tmp_path) -> None:
     account.close = AsyncMock()
     client = NetworkClient("test", libs)
     try:
-        with patch("custom_components.findmy.network.NamedAccount", return_value=account):
+        with patch("custom_components.findmy.network.LocalAccount", return_value=account):
             assert await client.login("jane@example.com", "pw", None) is True
     finally:
         await client.close()
@@ -356,7 +356,7 @@ async def test_network_client_anisette_error_without_libs_is_reported(tmp_path) 
     client = NetworkClient("test", tmp_path / "missing.bin")
     try:
         with (
-            patch("custom_components.findmy.network.NamedAccount", return_value=account),
+            patch("custom_components.findmy.network.LocalAccount", return_value=account),
             pytest.raises(NetworkSignInFailed, match="EOFError"),
         ):
             await client.login("jane@example.com", "pw", None)
@@ -375,7 +375,7 @@ async def test_network_client_anisette_refused_is_reported(tmp_path) -> None:
     client = NetworkClient("test", libs)
     try:
         with (
-            patch("custom_components.findmy.network.NamedAccount", return_value=account),
+            patch("custom_components.findmy.network.LocalAccount", return_value=account),
             pytest.raises(NetworkAnisetteRefused, match="Device not allowed"),
         ):
             await client.login("jane@example.com", "pw", None)
@@ -575,7 +575,7 @@ async def test_network_client_half_signed_in() -> None:
     client = NetworkClient("test")
     try:
         with (
-            patch("custom_components.findmy.network.NamedAccount", return_value=account),
+            patch("custom_components.findmy.network.LocalAccount", return_value=account),
             pytest.raises(NetworkError, match="Unexpected sign-in state"),
         ):
             await client.login("jane@example.com", "pw", None)
